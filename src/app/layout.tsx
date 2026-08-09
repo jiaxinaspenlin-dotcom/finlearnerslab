@@ -29,14 +29,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(env.appUrl),
   title: {
-    default: "FinLab — Financial experiments for real life",
-    template: "%s · FinLab",
+    default: "FinLearnersLab — Financial experiments for real life",
+    template: "%s · FinLearnersLab",
   },
   description:
-    "FinLab teaches practical personal finance through interactive simulations: " +
+    "FinLearnersLab teaches practical personal finance through interactive simulations: " +
     "build a budget, size an emergency fund, understand the cost of debt, and " +
     "explore how compounding works — with immediate, explanatory feedback.",
-  applicationName: "FinLab",
+  applicationName: "FinLearnersLab",
   category: "education",
   keywords: [
     "financial literacy",
@@ -51,8 +51,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
-    siteName: "FinLab",
-    title: "FinLab — Financial experiments for real life",
+    siteName: "FinLearnersLab",
+    title: "FinLearnersLab — Financial experiments for real life",
     description:
       "Learn personal finance by testing decisions, seeing the consequences, and " +
       "understanding the tradeoffs. Four labs, and a map of how the ideas connect.",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "FinLab — Financial experiments for real life",
+    title: "FinLearnersLab — Financial experiments for real life",
     description:
       "Learn personal finance by testing decisions, seeing the consequences, and " +
       "understanding the tradeoffs.",

@@ -10,7 +10,7 @@ import { z } from "zod";
 /**
  * The ONLY event names the Learning Events API accepts.
  *
- * FinLab does not invent custom names. Richer internal analytics
+ * FinLearnersLab does not invent custom names. Richer internal analytics
  * (`lab_opened`, `option_selected`, …) are recorded in `InternalActivity` and are
  * never sent to the platform.
  */
@@ -30,7 +30,7 @@ export const LUDWITT_EVENT_ACCEPTED_STATUS = 202;
  * The exact wire payload. `event`, `user_id`, and `session_id` are required;
  * `metadata` is optional.
  *
- * Note the snake_case field names — this is the platform's shape, not FinLab's.
+ * Note the snake_case field names — this is the platform's shape, not FinLearnersLab's.
  */
 export const ludwittEventPayloadSchema = z.object({
   event: z.enum(LUDWITT_EVENTS),

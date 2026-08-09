@@ -18,7 +18,7 @@ env:
   # to the Ludwitt API is mocked in the test suite. Nothing here is a secret and
   # nothing here grants access to anything.
   # ---------------------------------------------------------------------------
-  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/finlab_test?schema=public
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/finlearnerslab_test?schema=public
   LUDWITT_ENV: sandbox
   LUDWITT_APP_ID: 11111111-1111-4111-8111-111111111111
   LUDWITT_API_KEY: ci-synthetic-api-key-not-a-real-credential
@@ -39,7 +39,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: finlab_test
+          POSTGRES_DB: finlearnerslab_test
         ports:
           - 5432:5432
         options: >-
@@ -88,7 +88,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: finlab_test
+          POSTGRES_DB: finlearnerslab_test
         ports:
           - 5432:5432
         options: >-

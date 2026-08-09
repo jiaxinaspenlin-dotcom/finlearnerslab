@@ -1,5 +1,5 @@
 /**
- * FinLab's deterministic financial calculations.
+ * FinLearnersLab's deterministic financial calculations.
  *
  * Every function here is pure: same input, same output, no I/O, no clock, no
  * randomness. No number a learner sees is ever produced by a language model.

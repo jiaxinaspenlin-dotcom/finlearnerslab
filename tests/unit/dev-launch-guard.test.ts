@@ -24,7 +24,7 @@ const SECRET = "test-jwt-secret-not-a-real-credential";
 
 const BASE: EnvSource = {
   NODE_ENV: "development",
-  DATABASE_URL: "postgresql://user@localhost:5432/finlab_dev?schema=public",
+  DATABASE_URL: "postgresql://user@localhost:5432/finlearnerslab_dev?schema=public",
   LUDWITT_ENV: "sandbox",
   LUDWITT_APP_ID: APP_ID,
   LUDWITT_API_KEY: "synthetic-api-key",
@@ -127,7 +127,7 @@ describe("synthetic identities", () => {
   });
 
   it("uses an RFC-reserved example.com address that can never be real", () => {
-    expect(syntheticEmail("a")).toBe("finlab-dev-a@example.com");
+    expect(syntheticEmail("a")).toBe("finlearnerslab-dev-a@example.com");
     expect(syntheticEmail("a")).toMatch(/@example\.com$/);
   });
 });

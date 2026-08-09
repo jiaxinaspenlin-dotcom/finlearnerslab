@@ -16,7 +16,7 @@ test("the homepage presents the product to a visitor with no session", async ({
 }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1, name: "FinLab" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "FinLearnersLab" })).toBeVisible();
   await expect(
     page.getByText("Financial experiments for real life."),
   ).toBeVisible();
@@ -188,7 +188,7 @@ test("the launch error page reveals nothing and stays noindex", async ({
   await page.goto("/launch/error");
 
   await expect(
-    page.getByRole("heading", { name: "Launch FinLab from Ludwitt/Hult." }),
+    page.getByRole("heading", { name: "Launch FinLearnersLab from Ludwitt/Hult." }),
   ).toBeVisible();
 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(

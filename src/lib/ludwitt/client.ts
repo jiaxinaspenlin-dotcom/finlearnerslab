@@ -14,12 +14,12 @@ import {
 } from "./types";
 
 /**
- * The one and only way FinLab sends a learning event to Ludwitt/Hult.
+ * The one and only way FinLearnersLab sends a learning event to Ludwitt/Hult.
  *
  * `import "server-only"` makes importing this from a Client Component a BUILD
  * ERROR, which is what keeps `LUDWITT_API_KEY` out of the browser bundle
  * structurally rather than by convention. The browser never calls Ludwitt; it
- * calls a FinLab route handler, which calls this.
+ * calls a FinLearnersLab route handler, which calls this.
  *
  * Every send writes a `LudwittEventRecord` — that table is the integration
  * evidence for the Week 4 merge bar.
@@ -29,7 +29,7 @@ export interface SendLudwittEventInput {
   readonly event: LudwittEvent;
   /** The learner's Ludwitt UUID — the JWT `sub`. Resolved server-side. */
   readonly userId: string;
-  /** The current FinLab learning session UUID. Resolved server-side. */
+  /** The current FinLearnersLab learning session UUID. Resolved server-side. */
   readonly sessionId: string;
   readonly metadata?: Record<string, unknown>;
 }
@@ -46,7 +46,7 @@ export interface SendLudwittEventResult {
  * allow — an unsupported event name, or a non-UUID identifier.
  *
  * This is a programming error, not a runtime condition: event names originate in
- * FinLab's own server code and are never taken from the browser. It throws
+ * FinLearnersLab's own server code and are never taken from the browser. It throws
  * (rather than returning a failure) so a mistake surfaces loudly in tests instead
  * of being quietly recorded as a delivery failure.
  */

@@ -1,8 +1,8 @@
-# FinLab — Ludwitt/Hult integration
+# FinLearnersLab — Ludwitt/Hult integration
 
 Status: **implemented (Stage 2B).** Not registered, not deployed.
 
-This document is the specification for FinLab's integration with the Ludwitt/Hult
+This document is the specification for FinLearnersLab's integration with the Ludwitt/Hult
 learning platform. Everything below is implemented and covered by automated tests
 except app registration itself, which awaits explicit approval.
 
@@ -30,15 +30,15 @@ change. Automated tests never contact either.
 
 | Direction | Mechanism |
 | --- | --- |
-| FinLab → Ludwitt | `Authorization: Bearer {api_key}` |
-| Ludwitt → FinLab | Launch JWT, HS256, signed with the per-app `jwt_secret` |
+| FinLearnersLab → Ludwitt | `Authorization: Bearer {api_key}` |
+| Ludwitt → FinLearnersLab | Launch JWT, HS256, signed with the per-app `jwt_secret` |
 
 Never exposed, logged, or persisted: `api_key`, `jwt_secret`, any `Authorization`
 header, any raw launch JWT. No secret is ever prefixed `NEXT_PUBLIC_`.
 
 ## 3. App registration
 
-**FinLab is not registered. Nothing will be registered without explicit approval.**
+**FinLearnersLab is not registered. Nothing will be registered without explicit approval.**
 
 ```
 POST {api_base}/developer/apps
@@ -55,7 +55,7 @@ Prepared payload shape:
 
 ```json
 {
-  "title": "FinLab",
+  "title": "FinLearnersLab",
   "description": "…at least 100 characters…",
   "topic": "Personal finance and financial literacy",
   "icon_url": "https://YOUR-PRODUCTION-DOMAIN/icon-512.png",
@@ -83,12 +83,12 @@ credentials go in Vercel with `LUDWITT_ENV=production`.
 ## 4. Launch flow
 
 ```
-Learner clicks FinLab in the Ludwitt/Hult launcher
+Learner clicks FinLearnersLab in the Ludwitt/Hult launcher
    → https://YOUR-PRODUCTION-DOMAIN/launch?token={JWT}
-   → FinLab validates the JWT server-side
-   → FinLab extracts user_id, email, app_id
-   → FinLab creates or resumes the learning session
-   → FinLab begins sending learning events
+   → FinLearnersLab validates the JWT server-side
+   → FinLearnersLab extracts user_id, email, app_id
+   → FinLearnersLab creates or resumes the learning session
+   → FinLearnersLab begins sending learning events
 ```
 
 Expected payload:
@@ -138,7 +138,7 @@ against the library, not recalled.
 - Create (or resume, per the 30-minute window) a learning session UUID.
 - Store the Ludwitt user UUID, the Ludwitt app ID, the launch timestamp, and the last
   activity timestamp.
-- Establish a secure FinLab session (opaque token, httpOnly cookie, only its SHA-256
+- Establish a secure FinLearnersLab session (opaque token, httpOnly cookie, only its SHA-256
   hash stored).
 - Redirect the learner into the application.
 
@@ -157,7 +157,7 @@ README.
 
 The learner sees one clear message:
 
-> **Launch FinLab from Ludwitt/Hult.**
+> **Launch FinLearnersLab from Ludwitt/Hult.**
 
 If `LUDWITT_LAUNCHER_URL` is configured, a link back to the platform is included. No
 cryptographic detail, claim detail, or internal error text is ever shown. Internally,
@@ -185,9 +185,9 @@ Content-Type: application/json
 `event`, `user_id`, and `session_id` are required; `metadata` is optional. Success is
 **HTTP 202**.
 
-**Only these four event names exist.** FinLab does not invent custom names.
+**Only these four event names exist.** FinLearnersLab does not invent custom names.
 
-### FinLab's event mapping
+### FinLearnersLab's event mapping
 
 | When | Event | Metadata |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ Content-Type: application/json
 | A learner completes the lab | `lesson_completed` | `{ lab_id }` |
 | Every 60s while genuinely active | `session_heartbeat` | `{}` |
 
-`user_id` is always the JWT `sub`. `session_id` is always the current FinLab learning
+`user_id` is always the JWT `sub`. `session_id` is always the current FinLearnersLab learning
 session UUID. Both are resolved server-side from the session cookie.
 
 ### Heartbeat discipline
@@ -209,7 +209,7 @@ indefinitely.
 ### The qualifying event
 
 The merge bar requires at least one **non-heartbeat** event to land per learning
-session. FinLab's reliable qualifying event is **`quiz_submitted`**, because no lab can
+session. FinLearnersLab's reliable qualifying event is **`quiz_submitted`**, because no lab can
 be completed without at least one required scenario submission — a rule enforced on the
 server, not in the UI.
 
@@ -242,8 +242,8 @@ from a Client Component fails `next build` with a non-zero exit code.
 Browser code never calls Ludwitt. The correct path is always:
 
 ```
-browser interaction → FinLab route handler → validate FinLab session
-   → persist learner activity → FinLab server sends the Ludwitt event
+browser interaction → FinLearnersLab route handler → validate FinLearnersLab session
+   → persist learner activity → FinLearnersLab server sends the Ludwitt event
 ```
 
 ## 7. Event delivery records
@@ -271,7 +271,7 @@ Authorization: Bearer {api_key}
 Both values are validated as integers; a malformed response is rejected safely rather
 than displayed. `as_of` is URL-encoded.
 
-**Ludwitt/Hult is the authoritative source for official cohort metrics.** FinLab does
+**Ludwitt/Hult is the authoritative source for official cohort metrics.** FinLearnersLab does
 not compute them locally. The client is server-only and exists so the required snapshot
 evidence can be captured later.
 

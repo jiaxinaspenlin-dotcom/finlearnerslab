@@ -9,7 +9,7 @@ import type { ServerEnv } from "@/lib/env-schema";
 /**
  * Development-only synthetic launch tokens.
  *
- * FinLab has to be buildable and end-to-end testable before it is registered with
+ * FinLearnersLab has to be buildable and end-to-end testable before it is registered with
  * Ludwitt, so this mints a launch JWT that the real verifier accepts — signed
  * with the same configured secret, carrying the same claims.
  *
@@ -43,7 +43,7 @@ export function isDevLaunchAvailable(env: ServerEnv): boolean {
  */
 export function syntheticUserId(label: string): string {
   const digest = createHash("sha256")
-    .update(`finlab-dev-learner:${label}`)
+    .update(`finlearnerslab-dev-learner:${label}`)
     .digest("hex");
 
   const hex = digest.slice(0, 32);
@@ -63,7 +63,7 @@ export function syntheticUserId(label: string): string {
  * for exactly this purpose and which can never be a real mailbox.
  */
 export function syntheticEmail(label: string): string {
-  return `finlab-dev-${label}@example.com`;
+  return `finlearnerslab-dev-${label}@example.com`;
 }
 
 export interface SyntheticLaunchToken {

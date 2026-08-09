@@ -8,7 +8,7 @@ import {
 
 const VALID: EnvSource = {
   NODE_ENV: "development",
-  DATABASE_URL: "postgresql://user@localhost:5432/finlab_dev?schema=public",
+  DATABASE_URL: "postgresql://user@localhost:5432/finlearnerslab_dev?schema=public",
   LUDWITT_ENV: "sandbox",
   LUDWITT_APP_ID: "11111111-1111-4111-8111-111111111111",
   LUDWITT_API_KEY: "synthetic-api-key",
@@ -42,12 +42,12 @@ describe("parseServerEnv — valid configuration", () => {
     const env = parseServerEnv(
       withEnv({
         LUDWITT_SANDBOX_API_BASE: "https://sandbox.api.ludwitt.hult/v1/",
-        NEXT_PUBLIC_APP_URL: "https://finlab.example.com/",
+        NEXT_PUBLIC_APP_URL: "https://finlearnerslab.example.com/",
       }),
     );
 
     expect(env.ludwitt.apiBase).toBe("https://sandbox.api.ludwitt.hult/v1");
-    expect(env.appUrl).toBe("https://finlab.example.com");
+    expect(env.appUrl).toBe("https://finlearnerslab.example.com");
   });
 
   it("returns a frozen configuration object", () => {
@@ -185,7 +185,7 @@ describe("parseServerEnv — required credentials", () => {
 
   it("rejects a DATABASE_URL that is not a Postgres URL", () => {
     expect(() =>
-      parseServerEnv(withEnv({ DATABASE_URL: "mysql://user@localhost/finlab" })),
+      parseServerEnv(withEnv({ DATABASE_URL: "mysql://user@localhost/finlearnerslab" })),
     ).toThrow(EnvironmentError);
   });
 

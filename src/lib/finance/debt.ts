@@ -10,7 +10,7 @@ import {
  *
  * ## Stated assumptions
  *
- * These are simplifications, and FinLab shows them to the learner rather than
+ * These are simplifications, and FinLearnersLab shows them to the learner rather than
  * hiding them behind a confident-looking number:
  *
  *  * The monthly rate is the NOMINAL periodic rate, `APR ÷ 12`. It is not an

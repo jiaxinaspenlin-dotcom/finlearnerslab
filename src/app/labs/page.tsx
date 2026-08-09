@@ -132,7 +132,7 @@ export default async function LabsPage() {
 
                 <p className="text-ink-muted">{lab.shortDescription}</p>
 
-                <p className="finlab-figure text-sm text-ink-subtle">
+                <p className="tabular-figure text-sm text-ink-subtle">
                   {STATUS_LABEL[lab.status]} · {lab.requiredScenariosAttempted} of{" "}
                   {lab.requiredScenariosTotal} experiments submitted
                   {lab.totalAttempts > 0
@@ -202,7 +202,7 @@ export function CompletionMeter({ percent }: { percent: number }) {
       >
         {percent}%
       </progress>
-      <span className="finlab-figure shrink-0 text-sm text-ink-muted">
+      <span className="tabular-figure shrink-0 text-sm text-ink-muted">
         {percent}%
       </span>
     </div>

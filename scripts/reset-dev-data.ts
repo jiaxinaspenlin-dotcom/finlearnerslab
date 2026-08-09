@@ -7,7 +7,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
 /**
  * Deletes LEARNER data from a development or test database.
  *
- * End-to-end runs create a fresh synthetic learner per test, so `finlab_dev`
+ * End-to-end runs create a fresh synthetic learner per test, so `finlearnerslab_dev`
  * accumulates them. This clears that out without touching authored content.
  *
  * It deletes:  users, Ludwitt identities, learning sessions, attempts,
@@ -22,7 +22,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
  *  1. `NODE_ENV` must not be "production".
  *  2. `LUDWITT_ENV` must not be "production" — the environment that actually
  *     decides which platform this deployment belongs to.
- *  3. The database NAME must be exactly `finlab_dev` or `finlab_test`. A
+ *  3. The database NAME must be exactly `finlearnerslab_dev` or `finlearnerslab_test`. A
  *     connection string that happens to be reachable is not enough; the name is
  *     checked because a mistyped or inherited `DATABASE_URL` is the realistic way
  *     this goes wrong.
@@ -31,7 +31,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
  * Any failure aborts with a non-zero exit and deletes nothing.
  */
 
-const ALLOWED_DATABASES = new Set(["finlab_dev", "finlab_test"]);
+const ALLOWED_DATABASES = new Set(["finlearnerslab_dev", "finlearnerslab_test"]);
 const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1", "::1", ""]);
 
 function refuse(reason: string): never {

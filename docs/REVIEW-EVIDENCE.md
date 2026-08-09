@@ -1,16 +1,16 @@
-# FinLab — Integration evidence
+# FinLearnersLab — Integration evidence
 
 A checklist for the Week 4 screen recording, which has to show one continuous
 journey: a real Ludwitt launch producing a real learning session and real events.
 
 **Nothing here has been recorded yet** — the recording is only possible once
-FinLab is registered and deployed.
+FinLearnersLab is registered and deployed.
 
 ---
 
 ## Before you record
 
-- [ ] FinLab is deployed and reachable over HTTPS
+- [ ] FinLearnersLab is deployed and reachable over HTTPS
 - [ ] `LUDWITT_ENV=production` and `ENABLE_DEV_LAUNCH=false` in Vercel
 - [ ] The app appears in the Ludwitt/Hult catalogue
 - [ ] You are signed in to Ludwitt/Hult as a learner, not as the developer
@@ -25,7 +25,7 @@ FinLab is registered and deployed.
 | Do not show | Why |
 | --- | --- |
 | The raw launch JWT | It is a bearer credential until it expires |
-| `LUDWITT_API_KEY` | It authenticates every event FinLab sends |
+| `LUDWITT_API_KEY` | It authenticates every event FinLearnersLab sends |
 | `LUDWITT_JWT_SECRET` | It would let anyone forge a launch |
 | Any `Authorization` header | Contains the API key |
 | A learner's email | Personal data; it is on `/labs`, so use a test account |
@@ -40,11 +40,11 @@ your recorder captures a still of it, trim that frame.
 ## The recording
 
 ### 1. The listing
-- [ ] Ludwitt/Hult catalogue showing **FinLab**, its icon, and its description
+- [ ] Ludwitt/Hult catalogue showing **FinLearnersLab**, its icon, and its description
 
 ### 2. Launch
 - [ ] Click **Launch** from within Ludwitt/Hult
-- [ ] The browser lands on FinLab — do not type the URL by hand; the point is that
+- [ ] The browser lands on FinLearnersLab — do not type the URL by hand; the point is that
       the platform launched it
 
 ### 3. The session exists

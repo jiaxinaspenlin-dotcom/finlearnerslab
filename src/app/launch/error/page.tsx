@@ -18,7 +18,7 @@ import { env } from "@/lib/env";
  */
 
 export const metadata: Metadata = {
-  title: "Launch FinLab from Ludwitt/Hult",
+  title: "Launch FinLearnersLab from Ludwitt/Hult",
   robots: { index: false, follow: false },
 };
 
@@ -28,14 +28,14 @@ export default function LaunchErrorPage() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 px-5 py-16 sm:px-6">
       <div className="rounded-xl border border-border-subtle bg-surface p-6 sm:p-8">
-        <Eyebrow>FinLab</Eyebrow>
+        <Eyebrow>FinLearnersLab</Eyebrow>
 
         <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          Launch FinLab from Ludwitt/Hult.
+          Launch FinLearnersLab from Ludwitt/Hult.
         </h1>
 
         <p className="mt-4 text-ink-muted">
-          FinLab opens from your Ludwitt/Hult course, so your learning session is
+          FinLearnersLab opens from your Ludwitt/Hult course, so your learning session is
           recorded against your account. Open it from there and you will land
           straight in your labs.
         </p>
@@ -58,7 +58,7 @@ export default function LaunchErrorPage() {
 
         <p className="mt-6">
           <Link href="/" className="text-sm text-accent underline">
-            Read about FinLab
+            Read about FinLearnersLab
           </Link>
         </p>
       </div>

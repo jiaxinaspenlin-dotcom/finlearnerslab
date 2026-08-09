@@ -38,7 +38,7 @@ export function contrastRatio(foreground: string, background: string): number {
 }
 
 /**
- * Extracts the `--finlab-*` custom properties from `globals.css`.
+ * Extracts the `--finlearnerslab-*` custom properties from `globals.css`.
  *
  * Returns the light palette and the dark palette, where dark inherits every value
  * the dark media block does not override — which mirrors how the cascade actually
@@ -61,7 +61,7 @@ export function parseTokens(css: string): {
   const read = (block: string): Record<string, string> => {
     const tokens: Record<string, string> = {};
     for (const [, name, value] of block.matchAll(
-      /(--finlab-[a-z-]+)\s*:\s*([^;]+);/g,
+      /(--finlearnerslab-[a-z-]+)\s*:\s*([^;]+);/g,
     )) {
       if (name && value) tokens[name] = value.trim();
     }

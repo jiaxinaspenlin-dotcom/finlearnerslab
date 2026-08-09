@@ -8,7 +8,7 @@ import { buildMetricsUrl, ludwittMetricsSchema, type LudwittMetrics } from "./ty
 /**
  * Server-only client for the Ludwitt metrics endpoint.
  *
- * Ludwitt/Hult is the AUTHORITATIVE source for official cohort metrics. FinLab
+ * Ludwitt/Hult is the AUTHORITATIVE source for official cohort metrics. FinLearnersLab
  * deliberately does not compute `unique_users` or `qualified_users` locally —
  * this client exists so the required snapshot evidence can be captured from the
  * platform itself.

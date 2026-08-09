@@ -7,11 +7,11 @@ import { getLearnerProgress, type LabStatus } from "@/lib/learning/progress";
 import { getCurrentSession } from "@/lib/session/session";
 
 /**
- * The FinLab homepage.
+ * The FinLearnersLab homepage.
  *
  * Serves two audiences at once: a learner arriving with a live Ludwitt session,
  * who should be one click from where they left off; and a visitor who reached
- * FinLab directly, who should understand what it is and that learning access
+ * FinLearnersLab directly, who should understand what it is and that learning access
  * begins through Ludwitt/Hult.
  *
  * No heartbeat here — an open marketing tab is not a learning session.
@@ -52,7 +52,7 @@ export default async function HomePage() {
 
         <div className="flex flex-col gap-4">
           <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-            FinLab
+            FinLearnersLab
           </h1>
           <p className="text-xl text-ink sm:text-2xl">
             Financial experiments for real life.
@@ -97,7 +97,7 @@ export default async function HomePage() {
               Learning opens from Ludwitt/Hult
             </p>
             <p className="mt-2 text-ink-muted">
-              FinLab is a Ludwitt/Hult learning app. Start it from your course so
+              FinLearnersLab is a Ludwitt/Hult learning app. Start it from your course so
               your progress is recorded against your account. You are welcome to
               read about it here first.
             </p>
@@ -110,7 +110,7 @@ export default async function HomePage() {
       {/* ------------------------------------------------------- How it works */}
       <section aria-labelledby="how-heading" className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <Eyebrow>How FinLab works</Eyebrow>
+          <Eyebrow>How FinLearnersLab works</Eyebrow>
           <h2
             id="how-heading"
             className="text-2xl font-semibold tracking-tight text-ink"
@@ -125,7 +125,7 @@ export default async function HomePage() {
               key={entry.step}
               className="rounded-xl border border-border-subtle bg-surface p-4"
             >
-              <p className="finlab-figure text-xs text-ink-subtle">
+              <p className="tabular-figure text-xs text-ink-subtle">
                 {String(index + 1).padStart(2, "0")}
               </p>
               <p className="mt-1 font-medium text-ink">{entry.step}</p>
@@ -183,7 +183,7 @@ export default async function HomePage() {
                 </ul>
 
                 {state ? (
-                  <p className="finlab-figure mt-auto pt-2 text-sm text-ink-subtle">
+                  <p className="tabular-figure mt-auto pt-2 text-sm text-ink-subtle">
                     {state.requiredScenariosAttempted} of{" "}
                     {state.requiredScenariosTotal} experiments submitted
                   </p>
@@ -226,7 +226,7 @@ export default async function HomePage() {
             <p className="font-medium text-ink">Decisions, not definitions</p>
             <p className="mt-2 text-sm text-ink-muted">
               Money problems are rarely about not knowing a term. They are about
-              a finite amount having to cover competing things. FinLab puts you in
+              a finite amount having to cover competing things. FinLearnersLab puts you in
               that position and shows what each choice costs.
             </p>
           </Card>
@@ -241,7 +241,7 @@ export default async function HomePage() {
           <Card className="p-5">
             <p className="font-medium text-ink">Educational, not advisory</p>
             <p className="mt-2 text-sm text-ink-muted">
-              FinLab explains how things work. It does not tell you what to do with
+              FinLearnersLab explains how things work. It does not tell you what to do with
               your money, recommend anything to buy, or imply that a simulated
               result will happen.
             </p>

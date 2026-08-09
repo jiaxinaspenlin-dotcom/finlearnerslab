@@ -20,7 +20,7 @@ import { env } from "./env";
  * exhaust Postgres connections.
  */
 const globalForPrisma = globalThis as unknown as {
-  finlabPrisma: PrismaClient | undefined;
+  finlearnersLabPrisma: PrismaClient | undefined;
 };
 
 function createClient(): PrismaClient {
@@ -39,8 +39,8 @@ function createClient(): PrismaClient {
   });
 }
 
-export const prisma: PrismaClient = globalForPrisma.finlabPrisma ?? createClient();
+export const prisma: PrismaClient = globalForPrisma.finlearnersLabPrisma ?? createClient();
 
 if (!env.isProduction) {
-  globalForPrisma.finlabPrisma = prisma;
+  globalForPrisma.finlearnersLabPrisma = prisma;
 }

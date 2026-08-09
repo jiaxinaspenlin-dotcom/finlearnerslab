@@ -51,7 +51,7 @@ export async function guardRead(request: NextRequest): Promise<Guarded> {
     return {
       ok: false,
       response: NextResponse.json(
-        { error: "Launch FinLab from Ludwitt/Hult." },
+        { error: "Launch FinLearnersLab from Ludwitt/Hult." },
         { status: 401 },
       ),
     };
@@ -85,7 +85,7 @@ export function learningErrorResponse(error: unknown): NextResponse {
     if (status === 500) {
       console.error(`[learning] ${error.code}: ${error.message}`);
       return NextResponse.json(
-        { error: "FinLab is not ready. Please try again shortly." },
+        { error: "FinLearnersLab is not ready. Please try again shortly." },
         { status: 500 },
       );
     }

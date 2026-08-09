@@ -18,7 +18,7 @@ import { createHash, randomBytes } from "node:crypto";
 const TOKEN_BYTES = 32;
 
 /** Name of the cookie the browser holds. */
-export const SESSION_COOKIE_NAME = "finlab_session";
+export const SESSION_COOKIE_NAME = "finlearnerslab_session";
 
 export function generateSessionToken(): string {
   return randomBytes(TOKEN_BYTES).toString("base64url");

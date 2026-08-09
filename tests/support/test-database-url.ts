@@ -22,4 +22,4 @@ import "dotenv/config";
 export const TEST_DATABASE_URL =
   process.env["TEST_DATABASE_URL"] ??
   process.env["DATABASE_URL"] ??
-  `postgresql://${encodeURIComponent(userInfo().username)}@localhost:5432/finlab_test?schema=public`;
+  `postgresql://${encodeURIComponent(userInfo().username)}@localhost:5432/finlearnerslab_test?schema=public`;

@@ -167,7 +167,7 @@ describe("every learning route requires a live session", () => {
     );
 
     expect(await response.json()).toEqual({
-      error: "Launch FinLab from Ludwitt/Hult.",
+      error: "Launch FinLearnersLab from Ludwitt/Hult.",
     });
   });
 });

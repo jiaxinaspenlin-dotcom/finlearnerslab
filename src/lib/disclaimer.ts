@@ -1,5 +1,5 @@
 /**
- * The single source of truth for FinLab's educational disclaimer.
+ * The single source of truth for FinLearnersLab's educational disclaimer.
  *
  * This exact wording is required product copy. It is defined once so that every
  * surface that must display it (homepage, lab pages, feedback panels, reflection
@@ -9,7 +9,7 @@
  * Safe to import from client components — it contains no configuration.
  */
 export const EDUCATIONAL_DISCLAIMER =
-  "FinLab provides educational simulations and general financial-literacy " +
+  "FinLearnersLab provides educational simulations and general financial-literacy " +
   "information. It does not provide individualized financial, investment, tax, " +
   "or legal advice.";
 

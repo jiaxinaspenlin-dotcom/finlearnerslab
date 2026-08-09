@@ -176,7 +176,7 @@ export function ScenarioWorkbench({
       setAttemptNumber(body.attemptNumber ?? attemptNumber + 1);
     } catch {
       setIssues([
-        "FinLab could not reach the server. Your previous submissions are safe — please try again.",
+        "FinLearnersLab could not reach the server. Your previous submissions are safe — please try again.",
       ]);
     } finally {
       setSubmitting(false);
@@ -193,7 +193,7 @@ export function ScenarioWorkbench({
       className="rounded-xl border border-border-strong bg-surface-sunken p-5 sm:p-6"
       data-testid={`scenario-${scenarioSlug}`}
     >
-      <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+      <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
         Experiment {index} of {total}
       </p>
       <h3 id={headingId} className="mt-2 text-xl font-semibold text-ink">
@@ -203,7 +203,7 @@ export function ScenarioWorkbench({
 
       {spec.situation ? (
         <div className="mt-4 rounded-lg border border-border-subtle bg-surface p-4">
-          <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+          <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
             The situation
           </p>
           <p className="mt-2 text-ink-muted">{spec.situation}</p>
@@ -212,7 +212,7 @@ export function ScenarioWorkbench({
 
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5" noValidate>
         <fieldset className="flex flex-col gap-4 border-0 p-0">
-          <legend className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+          <legend className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
             Your decision
           </legend>
 
@@ -237,7 +237,7 @@ export function ScenarioWorkbench({
             <p aria-live="polite" className="text-sm text-ink-muted">
               <span className="font-medium text-ink">
                 {spec.runningTotal.label}:{" "}
-                <span className="finlab-figure">
+                <span className="tabular-figure">
                   {formatCents(runningTotalCents)}
                 </span>
               </span>{" "}
@@ -344,7 +344,7 @@ function FieldControl({
           </p>
         ) : null}
         <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="finlab-figure text-ink-muted">
+          <span aria-hidden="true" className="tabular-figure text-ink-muted">
             $
           </span>
           <input
@@ -357,7 +357,7 @@ function FieldControl({
             aria-describedby={field.help ? helpId : undefined}
             aria-invalid={invalid || undefined}
             onChange={(event) => onChange(event.target.value)}
-            className={`finlab-figure min-h-11 w-40 rounded-lg border bg-surface px-3 py-2 text-ink ${
+            className={`tabular-figure min-h-11 w-40 rounded-lg border bg-surface px-3 py-2 text-ink ${
               invalid ? "border-critical" : "border-border-strong"
             }`}
           />
@@ -451,7 +451,7 @@ function ResultPanel({
       className="mt-8 rounded-xl border border-border-subtle bg-surface p-5 sm:p-6"
       data-testid={`result-${slug}`}
     >
-      <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+      <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
         Observation
       </p>
       <h4 className="mt-2 text-xl font-semibold text-ink">{result.headline}</h4>
@@ -475,7 +475,7 @@ function ResultPanel({
             className="rounded-lg border border-border-subtle bg-surface-sunken p-3"
           >
             <dt className="text-sm text-ink-muted">{figure.label}</dt>
-            <dd className="finlab-figure mt-0.5 text-lg text-ink">
+            <dd className="tabular-figure mt-0.5 text-lg text-ink">
               {figure.value}
             </dd>
           </div>
@@ -495,7 +495,7 @@ function ResultPanel({
           >
             <p className="flex flex-wrap items-baseline gap-x-2 font-medium text-ink">
               {/* Tone in words, so colour is never the only signal. */}
-              <span className="finlab-figure text-xs uppercase tracking-[0.14em] text-ink-subtle">
+              <span className="tabular-figure text-xs uppercase tracking-[0.14em] text-ink-subtle">
                 {TONE_LABEL[observation.tone]}
               </span>
               {observation.title}

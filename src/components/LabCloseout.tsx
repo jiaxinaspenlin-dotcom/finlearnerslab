@@ -71,7 +71,7 @@ export function LabCloseout({
       setNotice("Reflection saved.");
     } catch {
       setIssues([
-        "FinLab could not reach the server. Your text is still here — please try again.",
+        "FinLearnersLab could not reach the server. Your text is still here — please try again.",
       ]);
     } finally {
       setBusy(false);
@@ -100,7 +100,7 @@ export function LabCloseout({
 
       setCompleted(true);
     } catch {
-      setIssues(["FinLab could not reach the server. Please try again."]);
+      setIssues(["FinLearnersLab could not reach the server. Please try again."]);
     } finally {
       setBusy(false);
     }
@@ -111,7 +111,7 @@ export function LabCloseout({
       aria-labelledby="closeout-heading"
       className="rounded-xl border border-border-subtle bg-surface p-5 sm:p-6"
     >
-      <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+      <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
         Lab notebook
       </p>
       <h2 id="closeout-heading" className="mt-2 text-2xl font-semibold text-ink">
@@ -175,7 +175,7 @@ export function LabCloseout({
       <div className="mt-8 border-t border-border-subtle pt-6">
         {completed ? (
           <div data-testid="lab-completed">
-            <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+            <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
               Completed
             </p>
             <h3 className="mt-2 text-xl font-semibold text-positive" role="status">

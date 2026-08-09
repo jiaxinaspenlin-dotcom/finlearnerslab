@@ -1,8 +1,8 @@
 {
-  "name": "finlab",
+  "name": "finlearnerslab",
   "version": "0.1.0",
   "private": true,
-  "description": "FinLab \u2014 financial experiments for real life. Interactive personal-finance learning labs integrated with the Ludwitt/Hult learning platform.",
+  "description": "FinLearnersLab \u2014 financial experiments for real life. Interactive personal-finance learning labs integrated with the Ludwitt/Hult learning platform.",
   "engines": {
     "node": ">=22.0.0"
   },

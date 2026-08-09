@@ -1,7 +1,7 @@
 /**
  * Money primitives.
  *
- * FinLab represents money as INTEGER CENTS everywhere. Floating-point dollars
+ * FinLearnersLab represents money as INTEGER CENTS everywhere. Floating-point dollars
  * accumulate error that is invisible in a demo and wrong in a lesson about money,
  * so amounts only become fractional inside a calculation and are rounded back to
  * whole cents at a defined boundary.

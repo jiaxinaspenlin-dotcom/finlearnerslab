@@ -60,7 +60,7 @@ export const labContentSchema = z.object({
  * Phrases that would turn educational material into individualised advice, or
  * imply a guaranteed outcome.
  *
- * FinLab provides educational simulations and general financial-literacy
+ * FinLearnersLab provides educational simulations and general financial-literacy
  * information — not individualised financial, investment, tax, or legal advice —
  * and this is the automated half of keeping that true as content is edited.
  */

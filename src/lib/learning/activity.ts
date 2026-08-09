@@ -3,10 +3,10 @@ import "server-only";
 import { prisma } from "@/lib/db";
 
 /**
- * FinLab-internal analytics.
+ * FinLearnersLab-internal analytics.
  *
  * These are NOT Ludwitt events and are never sent to the platform — the Learning
- * Events API accepts exactly four names, and FinLab does not invent more. This
+ * Events API accepts exactly four names, and FinLearnersLab does not invent more. This
  * table is where the richer picture of how a learner moved through a lab lives.
  *
  * Metadata is kept deliberately thin: identifiers that name WHAT was interacted

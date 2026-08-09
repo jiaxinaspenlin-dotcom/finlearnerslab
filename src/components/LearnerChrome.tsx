@@ -34,7 +34,7 @@ export function LearnerChrome({
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 sm:px-6">
           <Link href="/labs" className="flex items-baseline gap-2">
             <span className="text-lg font-semibold tracking-tight text-ink">
-              FinLab
+              FinLearnersLab
             </span>
             <span className="hidden text-sm text-ink-subtle sm:inline">
               Financial experiments for real life.

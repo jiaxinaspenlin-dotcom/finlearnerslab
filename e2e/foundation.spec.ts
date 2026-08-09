@@ -12,7 +12,7 @@ import { expect, test } from "@playwright/test";
 test("homepage renders the product identity", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1, name: "FinLab" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "FinLearnersLab" })).toBeVisible();
   await expect(page.getByText("Financial experiments for real life.")).toBeVisible();
 });
 

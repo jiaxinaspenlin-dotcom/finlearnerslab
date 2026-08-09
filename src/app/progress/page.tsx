@@ -66,7 +66,7 @@ export default async function ProgressPage() {
             Your own record
           </h1>
           <p className="max-w-2xl text-ink-muted">
-            This page describes what you have done. FinLab does not rank learners,
+            This page describes what you have done. FinLearnersLab does not rank learners,
             compare you with anyone, or score your financial decisions.
           </p>
         </header>
@@ -122,7 +122,7 @@ export default async function ProgressPage() {
                     {STATUS_LABEL[lab.status]}
                   </Pill>
                 </div>
-                <p className="finlab-figure text-sm text-ink-subtle">
+                <p className="tabular-figure text-sm text-ink-subtle">
                   {lab.requiredScenariosAttempted} of {lab.requiredScenariosTotal}{" "}
                   experiments submitted · {lab.totalAttempts}{" "}
                   {lab.totalAttempts === 1 ? "attempt" : "attempts"} ·{" "}

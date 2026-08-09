@@ -1,8 +1,8 @@
-# FinLab
+# FinLearnersLab
 
 **Financial experiments for real life.**
 
-FinLab is an interactive financial-literacy application. Learners build understanding
+FinLearnersLab is an interactive financial-literacy application. Learners build understanding
 by making decisions inside realistic simulations rather than by reading alone — they
 allocate a month of pay, meet a repair they did not plan for, choose a payment against
 a balance carrying interest, and watch what time does to money set aside.
@@ -11,7 +11,7 @@ It is built as a Ludwitt/Hult learning-platform app: learners arrive through a s
 launch from the platform, and their learning milestones are reported back as platform
 learning events.
 
-> **FinLab provides educational simulations and general financial-literacy
+> **FinLearnersLab provides educational simulations and general financial-literacy
 > information. It does not provide individualized financial, investment, tax, or
 > legal advice.**
 
@@ -34,14 +34,14 @@ in [docs/REGISTRATION.md](docs/REGISTRATION.md); the production steps are in
 
 ---
 
-## What FinLab is
+## What FinLearnersLab is
 
 **Simulation-first.** Money problems are rarely about not knowing a term — they are
 about a finite amount having to cover competing things. Every lab puts the learner in
 that position and shows what each choice costs.
 
 **Four structured labs**, each following one loop, plus **Finance Brain**, a concept
-map of how the ideas connect. Progress is personal: FinLab has no leaderboard, no
+map of how the ideas connect. Progress is personal: FinLearnersLab has no leaderboard, no
 ranking, and no score.
 
 **Deterministic.** Every number a learner sees comes from a pure, tested function.
@@ -74,7 +74,7 @@ priced.
 
 **Lab 03 — Understand the Cost of Debt.** Choose a monthly payment against a $4,200
 balance at 21.9% APR. See the monthly interest, payoff time, total interest, and the
-effect of paying more. When a payment does not exceed the interest, FinLab says the
+effect of paying more. When a payment does not exceed the interest, FinLearnersLab says the
 balance never clears rather than showing a very large number that implies an ending.
 
 **Lab 04 — Make Your Money Work.** Explore compounding, time horizon, risk, and
@@ -125,16 +125,16 @@ _Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)._
 **Requirements:** Node 22+, PostgreSQL 16+.
 
 ```bash
-git clone <repository-url> finlab
-cd finlab
+git clone https://github.com/jiaxinaspenlin-dotcom/finlearnerslab.git finlearnerslab
+cd finlearnerslab
 npm install
 ```
 
 ### 1. Databases
 
 ```bash
-createdb finlab_dev
-createdb finlab_test
+createdb finlearnerslab_dev
+createdb finlearnerslab_test
 ```
 
 ### 2. Environment
@@ -145,26 +145,26 @@ cp .env.example .env
 
 Then edit `.env`:
 
-- `DATABASE_URL` — e.g. `postgresql://YOUR_USER@localhost:5432/finlab_dev?schema=public`
-- `TEST_DATABASE_URL` — the same, but `finlab_test`. Kept separate so a test run can
+- `DATABASE_URL` — e.g. `postgresql://YOUR_USER@localhost:5432/finlearnerslab_dev?schema=public`
+- `TEST_DATABASE_URL` — the same, but `finlearnerslab_test`. Kept separate so a test run can
   never truncate your development data.
 - `DIRECT_DATABASE_URL` — leave empty locally.
 - `LUDWITT_ENV` — keep `sandbox`.
-- Until FinLab is registered, use synthetic development credentials:
+- Until FinLearnersLab is registered, use synthetic development credentials:
   - `LUDWITT_APP_ID` — any valid UUID, e.g. `00000000-0000-4000-8000-000000000001`
   - `LUDWITT_API_KEY` — any non-empty string
   - `LUDWITT_JWT_SECRET` — 16+ characters:
     `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
 - `ENABLE_DEV_LAUNCH="true"`
 
-FinLab validates its whole environment at startup and **refuses to boot** on anything
+FinLearnersLab validates its whole environment at startup and **refuses to boot** on anything
 missing, malformed, or contradictory. Error messages name variables only, never
 values, so a misconfiguration cannot print a secret.
 
 > **Postgres.app users (macOS).** Postgres.app gates connections behind a per-binary
 > permission dialog that cannot run headlessly, so the dev server and Playwright are
 > refused with `Postgres.app rejected "trust" authentication`. Give the role a password
-> and require it for FinLab's databases only — every other local database keeps its
+> and require it for FinLearnersLab's databases only — every other local database keeps its
 > existing `trust` rules:
 >
 > ```sql
@@ -172,9 +172,9 @@ values, so a misconfiguration cannot print a secret.
 > ```
 > ```conf
 > # in pg_hba.conf, ABOVE the existing trust lines
-> local   finlab_dev,finlab_test   your_user                  scram-sha-256
-> host    finlab_dev,finlab_test   your_user   127.0.0.1/32   scram-sha-256
-> host    finlab_dev,finlab_test   your_user   ::1/128        scram-sha-256
+> local   finlearnerslab_dev,finlearnerslab_test   your_user                  scram-sha-256
+> host    finlearnerslab_dev,finlearnerslab_test   your_user   127.0.0.1/32   scram-sha-256
+> host    finlearnerslab_dev,finlearnerslab_test   your_user   ::1/128        scram-sha-256
 > ```
 >
 > Then `SELECT pg_reload_conf();` and put the password in your connection strings.
@@ -190,7 +190,7 @@ npm run db:seed        # upsert the authored labs and scenarios (idempotent)
 Prepare the test database too:
 
 ```bash
-DIRECT_DATABASE_URL="postgresql://YOUR_USER@localhost:5432/finlab_test?schema=public" \
+DIRECT_DATABASE_URL="postgresql://YOUR_USER@localhost:5432/finlearnerslab_test?schema=public" \
   npm run db:test:setup
 ```
 
@@ -206,7 +206,7 @@ same verification and session code a genuine Ludwitt launch does. Add `?learner=
 a second, independent learner.
 
 > **A local production build** needs `ENABLE_DEV_LAUNCH=false`, because `next build`
-> sets `NODE_ENV=production` and FinLab refuses to start with the dev launcher enabled
+> sets `NODE_ENV=production` and FinLearnersLab refuses to start with the dev launcher enabled
 > there. That guard is intentional:
 >
 > ```bash
@@ -215,7 +215,7 @@ a second, independent learner.
 
 ### Clearing accumulated development data
 
-End-to-end runs create a synthetic learner per test, so `finlab_dev` fills up:
+End-to-end runs create a synthetic learner per test, so `finlearnerslab_dev` fills up:
 
 ```bash
 npm run db:reset-dev-data
@@ -223,7 +223,7 @@ npm run db:reset-dev-data
 
 It deletes learner data only and keeps the authored labs and scenarios. It refuses to
 run unless `NODE_ENV` and `LUDWITT_ENV` are non-production, the database is named
-`finlab_dev` or `finlab_test`, **and** the host is local. To clean up by hand instead,
+`finlearnerslab_dev` or `finlearnerslab_test`, **and** the host is local. To clean up by hand instead,
 truncate `users` with `CASCADE` — every learner table hangs off it.
 
 ---
@@ -269,7 +269,7 @@ The token is HS256 and must carry `sub`, `email`, `app_id`, `iat`, and `exp`.
 Verification is entirely server-side: explicit algorithm allowlist, signature,
 expiry, every required claim, UUID shape for `sub` and `app_id`, and an exact
 `app_id` match against `LUDWITT_APP_ID`. A failure shows one message — *"Launch
-FinLab from Ludwitt/Hult."* — and never says which check failed.
+FinLearnersLab from Ludwitt/Hult."* — and never says which check failed.
 
 ### Events
 
@@ -286,7 +286,7 @@ Only the four supported names are ever sent:
 exactly once. Every attempt is recorded in `LudwittEventRecord` with its HTTP status —
 that table is the integration evidence.
 
-FinLab's richer internal analytics (`lab_opened`, `concept_opened`,
+FinLearnersLab's richer internal analytics (`lab_opened`, `concept_opened`,
 `relationship_viewed`, and six more) stay in `InternalActivity` and are **never** sent
 to the platform.
 
@@ -296,7 +296,7 @@ to the platform.
 GET /apps/{app_id}/metrics[?as_of=<ISO-8601>]
 ```
 
-**Ludwitt/Hult is the authoritative source for official cohort metrics.** FinLab does
+**Ludwitt/Hult is the authoritative source for official cohort metrics.** FinLearnersLab does
 not count `unique_users` or `qualified_users` locally; the server-only client exists
 so the required snapshot comes from the platform itself.
 
@@ -350,7 +350,7 @@ so the required snapshot comes from the platform itself.
 
 ## Financial limitations
 
-> FinLab provides educational simulations and general financial-literacy information.
+> FinLearnersLab provides educational simulations and general financial-literacy information.
 > It does not provide individualized financial, investment, tax, or legal advice.
 
 - Simulations use **simplified assumptions**, shown to the learner beside every figure.
@@ -369,7 +369,7 @@ so the required snapshot comes from the platform itself.
 ```bash
 npm run typecheck      # tsc --noEmit
 npm run lint           # eslint
-npm test               # Vitest: unit + integration (needs finlab_test)
+npm test               # Vitest: unit + integration (needs finlearnerslab_test)
 npm run test:e2e       # Playwright: end-to-end + axe, desktop and mobile
 ```
 

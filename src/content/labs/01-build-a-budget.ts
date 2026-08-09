@@ -18,7 +18,7 @@ import {
 /**
  * Lab 01 — Build a Budget.
  *
- * The design constraint that shapes every line of feedback below: FinLab does NOT
+ * The design constraint that shapes every line of feedback below: FinLearnersLab does NOT
  * grade an allocation against a universal budgeting percentage. There is no
  * 50/30/20 rule here and no score. What a given share of income means depends on
  * the income, the obligations, and the person — so the feedback states what THIS
@@ -392,7 +392,7 @@ function evaluateBudget(
     assumptions: [
       "This is one month, with no irregular costs such as annual bills or a car repair.",
       "Take-home pay is treated as fixed and already after tax.",
-      "FinLab does not score your allocation against a standard budgeting percentage — what a share of income means depends on your circumstances.",
+      "FinLearnersLab does not score your allocation against a standard budgeting percentage — what a share of income means depends on your circumstances.",
     ],
   };
 }

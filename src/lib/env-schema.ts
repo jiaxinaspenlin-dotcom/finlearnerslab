@@ -18,7 +18,7 @@ import { z } from "zod";
  *     never print a secret into a log or a build output.
  */
 
-/** FinLab's own floor for the HS256 signing secret. Not a platform requirement. */
+/** FinLearnersLab's own floor for the HS256 signing secret. Not a platform requirement. */
 const MIN_JWT_SECRET_LENGTH = 16;
 
 export type LudwittEnvironment = "sandbox" | "production";
@@ -54,7 +54,7 @@ export class EnvironmentError extends Error {
 
   constructor(issues: readonly string[]) {
     super(
-      `Invalid FinLab environment configuration:\n` +
+      `Invalid FinLearnersLab environment configuration:\n` +
         issues.map((issue) => `  - ${issue}`).join("\n"),
     );
     this.name = "EnvironmentError";

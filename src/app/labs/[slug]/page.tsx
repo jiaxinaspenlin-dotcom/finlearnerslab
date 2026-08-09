@@ -139,7 +139,7 @@ export default async function LabPage({
           <p className="text-lg text-ink-muted">{lab.shortDescription}</p>
 
           <p
-            className="finlab-figure text-sm text-ink-subtle"
+            className="tabular-figure text-sm text-ink-subtle"
             data-testid="lab-progress"
           >
             {requiredDone} of {requiredScenarios.length} experiments submitted ·{" "}

@@ -34,7 +34,7 @@ export type LaunchFailureReason =
   | "INVALID_UUID"
   | "APP_ID_MISMATCH";
 
-/** The claims FinLab relies on, after full verification. */
+/** The claims FinLearnersLab relies on, after full verification. */
 export interface LaunchClaims {
   /** The learner's stable external identity. This — never email — is the key. */
   readonly sub: string;

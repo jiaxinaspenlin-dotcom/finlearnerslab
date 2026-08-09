@@ -41,14 +41,14 @@ test("the session cookie is httpOnly and unreadable from JavaScript", async ({
   await syntheticLaunch(page, testInfo);
   await expect(page).toHaveURL(/\/labs$/);
 
-  const cookie = (await context.cookies()).find((c) => c.name === "finlab_session");
+  const cookie = (await context.cookies()).find((c) => c.name === "finlearnerslab_session");
 
   expect(cookie).toBeDefined();
   expect(cookie?.httpOnly).toBe(true);
   expect(cookie?.sameSite).toBe("Lax");
 
   // The definitive check: script cannot see it.
-  expect(await page.evaluate(() => document.cookie)).not.toContain("finlab_session");
+  expect(await page.evaluate(() => document.cookie)).not.toContain("finlearnerslab_session");
 });
 
 test("the sandbox is visibly labelled", async ({ page }, testInfo) => {
@@ -65,7 +65,7 @@ test("visiting /labs without a session shows the safe launch message", async ({
 
   await expect(page).toHaveURL(/\/launch\/error$/);
   await expect(
-    page.getByRole("heading", { name: "Launch FinLab from Ludwitt/Hult." }),
+    page.getByRole("heading", { name: "Launch FinLearnersLab from Ludwitt/Hult." }),
   ).toBeVisible();
 });
 

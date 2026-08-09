@@ -13,7 +13,7 @@ import {
 } from "./token";
 
 /**
- * Learning sessions, which double as FinLab application sessions.
+ * Learning sessions, which double as FinLearnersLab application sessions.
  *
  * Everything authoritative — who the learner is, which session is current, which
  * app they launched from — is resolved HERE, from the session cookie. The browser

@@ -1,4 +1,4 @@
-# FinLab — Ludwitt/Hult registration
+# FinLearnersLab — Ludwitt/Hult registration
 
 **Status: NOT REGISTERED.** This document holds the final, approved metadata so it
 can be entered once, consistently, when registration is authorised.
@@ -12,19 +12,19 @@ not be invented — each one only becomes real at the deployment step named besi
 
 | Field | Value |
 | --- | --- |
-| `title` | `FinLab` |
+| `title` | `FinLearnersLab` |
 | `topic` | `Personal finance and financial literacy` |
 | `description` | See §2 below (766 characters) |
 | `icon_url` | **PENDING** — `https://<production-domain>/icon-512.png` once deployed |
 | `launch_url` | **PENDING** — `https://<production-domain>/launch` once deployed |
-| `repo_url` | **PENDING** — the GitHub URL once the repository is created |
+| `repo_url` | `https://github.com/jiaxinaspenlin-dotcom/finlearnerslab` |
 
 ## 2. Description
 
 Exactly as it should be submitted:
 
 ```
-FinLab is an interactive financial-literacy application where learners build
+FinLearnersLab is an interactive financial-literacy application where learners build
 understanding by making decisions inside realistic simulations rather than by
 reading alone. Four labs cover budgeting, emergency funds and financial
 resilience, the cost of debt and how APR works, and introductory saving and
@@ -32,7 +32,7 @@ investing concepts including compounding, time horizon, and diversification.
 Each lab presents a concept, puts the learner in a concrete situation, and
 responds to their decision with deterministic figures and an explanation of the
 tradeoffs it created, followed by a private written reflection. A companion
-concept map shows how the ideas connect across labs. FinLab is educational and
+concept map shows how the ideas connect across labs. FinLearnersLab is educational and
 does not provide individualized financial, investment, tax, or legal advice.
 ```
 
@@ -40,7 +40,7 @@ does not provide individualized financial, investment, tax, or legal advice.
 
 **What it deliberately does not claim.** No personalised financial advice, no
 financial planning, no investment recommendations, no guaranteed learning outcomes,
-and no AI-powered advice — FinLab contains no such feature, and every figure a
+and no AI-powered advice — FinLearnersLab contains no such feature, and every figure a
 learner sees is computed by tested deterministic functions rather than generated.
 
 ## 3. Values that become real later
@@ -48,7 +48,7 @@ learner sees is computed by tested deterministic functions rather than generated
 | Value | Becomes real when | Where it then goes |
 | --- | --- | --- |
 | Production domain | Vercel deployment succeeds | `NEXT_PUBLIC_APP_URL`, `launch_url`, `icon_url` |
-| Repository URL | The GitHub repository is created | `repo_url` |
+| Repository URL | ✅ created | `https://github.com/jiaxinaspenlin-dotcom/finlearnerslab` |
 | `app_id` | Registration returns HTTP 201 | `LUDWITT_APP_ID` in Vercel and `.env` |
 | `api_key` | Registration returns HTTP 201 | `LUDWITT_API_KEY` in Vercel (never committed) |
 | `jwt_secret` | Registration returns HTTP 201 | `LUDWITT_JWT_SECRET` in Vercel (never committed) |
@@ -72,12 +72,12 @@ Content-Type: application/json
 
 ```json
 {
-  "title": "FinLab",
+  "title": "FinLearnersLab",
   "description": "…the description from §2…",
   "topic": "Personal finance and financial literacy",
   "icon_url": "https://<production-domain>/icon-512.png",
   "launch_url": "https://<production-domain>/launch",
-  "repo_url": "https://github.com/<owner>/<repo>"
+  "repo_url": "https://github.com/jiaxinaspenlin-dotcom/finlearnerslab"
 }
 ```
 
@@ -116,4 +116,4 @@ Everything here is verified before registration is attempted:
 - [x] No secret is committed, and none reaches the browser bundle
 - [ ] Production domain exists — **PENDING deployment**
 - [ ] Public icon URL resolves — **PENDING deployment**
-- [ ] Repository URL exists — **PENDING GitHub**
+- [x] Repository URL exists

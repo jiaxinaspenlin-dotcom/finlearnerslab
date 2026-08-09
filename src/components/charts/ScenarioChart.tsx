@@ -18,10 +18,10 @@ import { formatCents } from "@/lib/finance/money";
  */
 
 const TONE_FILL: Record<ObservationTone, string> = {
-  neutral: "var(--finlab-border-strong)",
-  positive: "var(--finlab-accent)",
-  caution: "var(--finlab-caution)",
-  critical: "var(--finlab-critical)",
+  neutral: "var(--finlearnerslab-border-strong)",
+  positive: "var(--finlearnerslab-accent)",
+  caution: "var(--finlearnerslab-caution)",
+  critical: "var(--finlearnerslab-critical)",
 };
 
 export function ScenarioChart({ visual }: { visual: ScenarioVisual }) {
@@ -59,7 +59,7 @@ function AllocationBar({
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-4 text-sm">
         <span className="text-ink-muted">{visual.capLabel}</span>
-        <span className="finlab-figure text-ink">
+        <span className="tabular-figure text-ink">
           {formatCents(visual.capValueCents)}
         </span>
       </div>
@@ -103,7 +103,7 @@ function AllocationBar({
                 style={{ background: TONE_FILL[segment.tone] }}
               />
               <span className="text-ink-muted">{segment.label}</span>
-              <span className="finlab-figure ml-auto text-ink">
+              <span className="tabular-figure ml-auto text-ink">
                 {formatCents(segment.valueCents)}
               </span>
             </li>
@@ -162,14 +162,14 @@ function SeriesChart({
                 x2={WIDTH - PADDING.right}
                 y1={toY(maxY * fraction)}
                 y2={toY(maxY * fraction)}
-                stroke="var(--finlab-border)"
+                stroke="var(--finlearnerslab-border)"
                 strokeWidth="1"
               />
               <text
                 x={PADDING.left - 8}
                 y={toY(maxY * fraction) + 4}
                 textAnchor="end"
-                fill="var(--finlab-ink-subtle)"
+                fill="var(--finlearnerslab-ink-subtle)"
                 fontSize="11"
               >
                 {formatCents(Math.round(maxY * fraction))}
@@ -180,7 +180,7 @@ function SeriesChart({
           <text
             x={PADDING.left}
             y={HEIGHT - 6}
-            fill="var(--finlab-ink-subtle)"
+            fill="var(--finlearnerslab-ink-subtle)"
             fontSize="11"
           >
             0
@@ -189,7 +189,7 @@ function SeriesChart({
             x={WIDTH - PADDING.right}
             y={HEIGHT - 6}
             textAnchor="end"
-            fill="var(--finlab-ink-subtle)"
+            fill="var(--finlearnerslab-ink-subtle)"
             fontSize="11"
           >
             {maxX} {visual.xLabel.toLowerCase()}
@@ -241,7 +241,7 @@ function ComparisonBars({
         <li key={bar.label} className="flex flex-col gap-1">
           <div className="flex items-baseline justify-between gap-4">
             <span className="text-sm font-medium text-ink">{bar.label}</span>
-            <span className="finlab-figure text-sm text-ink">
+            <span className="tabular-figure text-sm text-ink">
               {formatCents(bar.valueCents)}
             </span>
           </div>

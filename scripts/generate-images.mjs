@@ -1,5 +1,5 @@
 /**
- * Renders FinLab's raster assets from their SVG sources.
+ * Renders FinLearnersLab's raster assets from their SVG sources.
  *
  * Uses the Chromium that Playwright already installs rather than adding a native
  * image dependency (sharp, librsvg) purely to convert two files. Run it after
@@ -73,7 +73,7 @@ await renderPng(page, {
         'width="220" height="220"',
       )}</div>
       <div style="display:flex;flex-direction:column;gap:18px">
-        <div style="font-size:82px;font-weight:600;color:#16191C;letter-spacing:-2px">FinLab</div>
+        <div style="font-size:82px;font-weight:600;color:#16191C;letter-spacing:-2px">FinLearnersLab</div>
         <div style="font-size:40px;color:#16191C">Financial experiments for real life.</div>
         <div style="font-size:27px;color:#565D66;max-width:700px;line-height:1.35">
           Learn budgeting, emergency funds, debt, and compounding by testing

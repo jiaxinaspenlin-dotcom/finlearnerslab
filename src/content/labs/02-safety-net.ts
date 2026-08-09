@@ -18,7 +18,7 @@ import {
  * Lab 02 — Build Your Safety Net.
  *
  * Design constraint: learners are never shamed for choosing credit. Credit is a
- * real tool with a real, quantifiable price. FinLab states the price and the
+ * real tool with a real, quantifiable price. FinLearnersLab states the price and the
  * tradeoff and leaves the judgement to the person who has to live with it —
  * someone with no savings and a car they need for work is not making a mistake by
  * borrowing, they are making the only move available.

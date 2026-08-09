@@ -21,7 +21,7 @@ import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
  *
  * Content is hand-written prose and data, so it is the part of the system most
  * likely to drift away from its constraints during editing. These tests are the
- * automated half of keeping FinLab educational rather than advisory.
+ * automated half of keeping FinLearnersLab educational rather than advisory.
  */
 
 describe("the lab registry", () => {
@@ -194,7 +194,7 @@ describe("content never references platform internals", () => {
 describe("the educational disclaimer", () => {
   it("is the exact required wording", () => {
     expect(EDUCATIONAL_DISCLAIMER).toBe(
-      "FinLab provides educational simulations and general financial-literacy " +
+      "FinLearnersLab provides educational simulations and general financial-literacy " +
         "information. It does not provide individualized financial, investment, " +
         "tax, or legal advice.",
     );

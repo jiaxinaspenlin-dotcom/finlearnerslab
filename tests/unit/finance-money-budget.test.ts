@@ -194,7 +194,7 @@ describe("sharePercent", () => {
   });
 
   it("independently rounded shares need not sum to exactly 100", () => {
-    // Documented behaviour: this is why FinLab always shows amounts too.
+    // Documented behaviour: this is why FinLearnersLab always shows amounts too.
     const each = sharePercent(1 / 3, 1);
     expect(each * 3).not.toBe(100);
   });

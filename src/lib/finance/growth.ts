@@ -12,7 +12,7 @@ import {
  * ## Stated assumptions
  *
  * Every rate passed to this function is a HYPOTHETICAL EDUCATIONAL ASSUMPTION.
- * FinLab does not forecast returns, and nothing here should be presented to a
+ * FinLearnersLab does not forecast returns, and nothing here should be presented to a
  * learner without the assumption shown alongside the number it produced.
  *
  *  * Growth compounds MONTHLY at `annualRatePercent ÷ 12`.

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ===========================================================================
-   FinLab design tokens
+   FinLearnersLab design tokens
    ---------------------------------------------------------------------------
    Visual direction: a modern financial laboratory — clean editorial surfaces,
    an analytical workbench feel, restrained motion. Explicitly NOT a bank
@@ -17,87 +17,87 @@
 
 :root {
   /* Surfaces — warm paper rather than clinical white. */
-  --finlab-bg: #fbfaf7;
-  --finlab-surface: #ffffff;
-  --finlab-surface-sunken: #f3f1ec;
-  --finlab-border: #ddd8ce;
-  --finlab-border-strong: #8f8778;
+  --finlearnerslab-bg: #fbfaf7;
+  --finlearnerslab-surface: #ffffff;
+  --finlearnerslab-surface-sunken: #f3f1ec;
+  --finlearnerslab-border: #ddd8ce;
+  --finlearnerslab-border-strong: #8f8778;
 
   /* Text — near-black ink with a warm cast.
      `ink-subtle` clears 4.5:1 against the SUNKEN surface, not merely against the
      page background, because that is the hardest pairing it appears on. */
-  --finlab-ink: #16191c;
-  --finlab-ink-muted: #565d66;
-  --finlab-ink-subtle: #656c75;
+  --finlearnerslab-ink: #16191c;
+  --finlearnerslab-ink-muted: #565d66;
+  --finlearnerslab-ink-subtle: #656c75;
 
   /* Accent — measured teal. Reads as "instrument", not "money". */
-  --finlab-accent: #0d6a6a;
-  --finlab-accent-hover: #0a5555;
-  --finlab-accent-on: #ffffff;
-  --finlab-accent-wash: #e3f0ef;
+  --finlearnerslab-accent: #0d6a6a;
+  --finlearnerslab-accent-hover: #0a5555;
+  --finlearnerslab-accent-on: #ffffff;
+  --finlearnerslab-accent-wash: #e3f0ef;
 
   /* Status. Never the sole carrier of meaning. */
-  --finlab-positive: #1c6b3f;
-  --finlab-positive-wash: #e4f1e8;
-  --finlab-caution: #8a5a06;
-  --finlab-caution-wash: #fbf0dc;
-  --finlab-critical: #a32b21;
-  --finlab-critical-wash: #fbe8e6;
+  --finlearnerslab-positive: #1c6b3f;
+  --finlearnerslab-positive-wash: #e4f1e8;
+  --finlearnerslab-caution: #8a5a06;
+  --finlearnerslab-caution-wash: #fbf0dc;
+  --finlearnerslab-critical: #a32b21;
+  --finlearnerslab-critical-wash: #fbe8e6;
 
   /* Focus ring — high contrast against every surface above. */
-  --finlab-focus: #1a56db;
+  --finlearnerslab-focus: #1a56db;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --finlab-bg: #0e1116;
-    --finlab-surface: #161b22;
-    --finlab-surface-sunken: #0a0d12;
-    --finlab-border: #2c333d;
-    --finlab-border-strong: #626d7a;
+    --finlearnerslab-bg: #0e1116;
+    --finlearnerslab-surface: #161b22;
+    --finlearnerslab-surface-sunken: #0a0d12;
+    --finlearnerslab-border: #2c333d;
+    --finlearnerslab-border-strong: #626d7a;
 
-    --finlab-ink: #eef1f5;
-    --finlab-ink-muted: #a9b2bd;
-    --finlab-ink-subtle: #8b95a1;
+    --finlearnerslab-ink: #eef1f5;
+    --finlearnerslab-ink-muted: #a9b2bd;
+    --finlearnerslab-ink-subtle: #8b95a1;
 
-    --finlab-accent: #4bbdb4;
-    --finlab-accent-hover: #6fd0c8;
-    --finlab-accent-on: #06201f;
-    --finlab-accent-wash: #12312f;
+    --finlearnerslab-accent: #4bbdb4;
+    --finlearnerslab-accent-hover: #6fd0c8;
+    --finlearnerslab-accent-on: #06201f;
+    --finlearnerslab-accent-wash: #12312f;
 
-    --finlab-positive: #6fce96;
-    --finlab-positive-wash: #122c1e;
-    --finlab-caution: #e0ad5a;
-    --finlab-caution-wash: #322408;
-    --finlab-critical: #f2867c;
-    --finlab-critical-wash: #351613;
+    --finlearnerslab-positive: #6fce96;
+    --finlearnerslab-positive-wash: #122c1e;
+    --finlearnerslab-caution: #e0ad5a;
+    --finlearnerslab-caution-wash: #322408;
+    --finlearnerslab-critical: #f2867c;
+    --finlearnerslab-critical-wash: #351613;
 
-    --finlab-focus: #7aa5ff;
+    --finlearnerslab-focus: #7aa5ff;
   }
 }
 
 @theme inline {
-  --color-bg: var(--finlab-bg);
-  --color-surface: var(--finlab-surface);
-  --color-surface-sunken: var(--finlab-surface-sunken);
-  --color-border-subtle: var(--finlab-border);
-  --color-border-strong: var(--finlab-border-strong);
+  --color-bg: var(--finlearnerslab-bg);
+  --color-surface: var(--finlearnerslab-surface);
+  --color-surface-sunken: var(--finlearnerslab-surface-sunken);
+  --color-border-subtle: var(--finlearnerslab-border);
+  --color-border-strong: var(--finlearnerslab-border-strong);
 
-  --color-ink: var(--finlab-ink);
-  --color-ink-muted: var(--finlab-ink-muted);
-  --color-ink-subtle: var(--finlab-ink-subtle);
+  --color-ink: var(--finlearnerslab-ink);
+  --color-ink-muted: var(--finlearnerslab-ink-muted);
+  --color-ink-subtle: var(--finlearnerslab-ink-subtle);
 
-  --color-accent: var(--finlab-accent);
-  --color-accent-hover: var(--finlab-accent-hover);
-  --color-accent-on: var(--finlab-accent-on);
-  --color-accent-wash: var(--finlab-accent-wash);
+  --color-accent: var(--finlearnerslab-accent);
+  --color-accent-hover: var(--finlearnerslab-accent-hover);
+  --color-accent-on: var(--finlearnerslab-accent-on);
+  --color-accent-wash: var(--finlearnerslab-accent-wash);
 
-  --color-positive: var(--finlab-positive);
-  --color-positive-wash: var(--finlab-positive-wash);
-  --color-caution: var(--finlab-caution);
-  --color-caution-wash: var(--finlab-caution-wash);
-  --color-critical: var(--finlab-critical);
-  --color-critical-wash: var(--finlab-critical-wash);
+  --color-positive: var(--finlearnerslab-positive);
+  --color-positive-wash: var(--finlearnerslab-positive-wash);
+  --color-caution: var(--finlearnerslab-caution);
+  --color-caution-wash: var(--finlearnerslab-caution-wash);
+  --color-critical: var(--finlearnerslab-critical);
+  --color-critical-wash: var(--finlearnerslab-critical-wash);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -105,21 +105,21 @@
 
 @layer base {
   body {
-    background: var(--finlab-bg);
-    color: var(--finlab-ink);
+    background: var(--finlearnerslab-bg);
+    color: var(--finlearnerslab-ink);
     font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   /* Figures are tabular and monospaced everywhere, so columns of money line up. */
-  .finlab-figure {
+  .tabular-figure {
     font-family: var(--font-geist-mono), ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
   }
 
   /* A single, always-visible focus treatment. Never remove this. */
   :focus-visible {
-    outline: 3px solid var(--finlab-focus);
+    outline: 3px solid var(--finlearnerslab-focus);
     outline-offset: 2px;
     border-radius: 2px;
   }

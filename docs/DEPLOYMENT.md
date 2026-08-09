@@ -1,4 +1,4 @@
-# FinLab — Deployment
+# FinLearnersLab — Deployment
 
 **Nothing is deployed.** This is the prepared procedure, in the order it must run.
 
@@ -28,7 +28,7 @@ in place. That is the intended sequence, not a workaround.
 
 ## 1. Database — Neon
 
-Neon issues two connection strings and FinLab uses both, for different jobs.
+Neon issues two connection strings and FinLearnersLab uses both, for different jobs.
 
 | Variable | Which string | Used by | Why |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ safe on every release.
 ## 2. Repository — GitHub
 
 ```bash
-git remote add origin https://github.com/<owner>/<repo>.git
+git remote add origin https://github.com/jiaxinaspenlin-dotcom/finlearnerslab.git
 git push -u origin main
 ```
 

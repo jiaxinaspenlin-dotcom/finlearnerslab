@@ -69,7 +69,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
  * the browser is on — `127.0.0.1` becoming `localhost`, or an internal hostname
  * behind a proxy. That silently changes origin mid-redirect, and the session
  * cookie we just set for one host is then not sent to the other, so the learner
- * lands on "Launch FinLab from Ludwitt/Hult." holding a perfectly valid session.
+ * lands on "Launch FinLearnersLab from Ludwitt/Hult." holding a perfectly valid session.
  *
  * A relative Location cannot have that problem. RFC 7231 permits it.
  */

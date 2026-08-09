@@ -7,7 +7,7 @@ import {
 /**
  * Budget arithmetic.
  *
- * These functions describe an allocation; they do not score it. FinLab
+ * These functions describe an allocation; they do not score it. FinLearnersLab
  * deliberately has no "correct" budget percentage — what a given share of income
  * means depends on the income, the obligations, and the person. The teaching
  * happens by stating consequences, which is the scenario's job, not this file's.
@@ -96,7 +96,7 @@ export function categoryShares(
  * A fraction as a percentage, rounded half away from zero to `decimals` places.
  *
  * Shares are rounded independently, so a set of them may not sum to exactly 100%.
- * That is expected and is why FinLab always shows the underlying amounts too.
+ * That is expected and is why FinLearnersLab always shows the underlying amounts too.
  */
 export function sharePercent(fraction: number, decimals = 1): number {
   if (!Number.isFinite(fraction)) return 0;

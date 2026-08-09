@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { ObservationTone } from "@/content/types";
 
 /**
- * FinLab's visual primitives.
+ * FinLearnersLab's visual primitives.
  *
  * A small, deliberate set: a modern financial laboratory reads as an analytical
  * workbench — editorial type, quiet surfaces, restrained motion — not as a bank
@@ -38,7 +38,7 @@ export function Card({
 /** Small uppercase label. Used for lab numbers and section eyebrows. */
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+    <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
       {children}
     </p>
   );
@@ -88,7 +88,7 @@ export function Figure({
     <div className="rounded-lg border border-border-subtle bg-surface-sunken p-4">
       <dt className="text-sm text-ink-muted">{label}</dt>
       <dd
-        className={`finlab-figure mt-1 text-ink ${emphasis ? "text-2xl" : "text-lg"}`}
+        className={`tabular-figure mt-1 text-ink ${emphasis ? "text-2xl" : "text-lg"}`}
       >
         {value}
       </dd>
@@ -123,7 +123,7 @@ export function Disclaimer({
       className="rounded-xl border border-border-strong bg-surface-sunken p-5"
       data-testid="disclaimer"
     >
-      <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+      <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
         Educational simulation
       </p>
       <p className="mt-2 text-ink-muted">{text}</p>

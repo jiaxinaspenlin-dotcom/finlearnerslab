@@ -1,4 +1,4 @@
-# FinLab — Learning design
+# FinLearnersLab — Learning design
 
 Status: **implemented (Stages 2C and 3).**
 
@@ -9,7 +9,7 @@ Status: **implemented (Stages 2C and 3).**
 People do not learn personal finance by reading percentages. They learn it by making a
 decision, seeing what it costs them, and being told why.
 
-So FinLab is built around decisions rather than content. Every lab puts the learner in
+So FinLearnersLab is built around decisions rather than content. Every lab puts the learner in
 a concrete situation, asks them to commit to a choice, and then explains the tradeoffs
 that choice created. Long textbook-style passages are deliberately avoided.
 
@@ -70,7 +70,7 @@ visible at all times.
 costs. Whether any savings exist. Whether debt repayment is included. What tradeoffs the
 allocation creates.
 
-> **Design constraint.** FinLab does **not** present one universal budgeting percentage
+> **Design constraint.** FinLearnersLab does **not** present one universal budgeting percentage
 > as "the correct answer". There is no 50/30/20 grading. Feedback is scenario-specific
 > reasoning about *this* allocation against *this* income and *these* obligations.
 
@@ -90,7 +90,7 @@ spending. Use credit. Combine approaches.
 event.
 
 > **Design constraint.** Learners are never shamed for choosing credit. Credit is a real
-> tool with a real price; FinLab states the price and the tradeoff.
+> tool with a real price; FinLearnersLab states the price and the tradeoff.
 
 ### Lab 03 — Understand the Cost of Debt
 
@@ -141,12 +141,12 @@ learner's attempts, reflections, and progress are private to them.
 
 ## 7. Internal analytics
 
-FinLab records richer internal events for its own understanding: `lab_opened`,
+FinLearnersLab records richer internal events for its own understanding: `lab_opened`,
 `concept_viewed`, `scenario_opened`, `option_selected`, `decision_submitted`,
 `feedback_viewed`, `scenario_retried`, `reflection_submitted`, `lab_completed`.
 
 These live in `InternalActivity` and are **never** sent to Ludwitt. The platform accepts
-four event names, and FinLab sends only those four.
+four event names, and FinLearnersLab sends only those four.
 
 ## 8. Accessibility as a learning requirement
 
@@ -184,9 +184,9 @@ ranking.
 
 Displayed clearly:
 
-> FinLab provides educational simulations and general financial-literacy information.
+> FinLearnersLab provides educational simulations and general financial-literacy information.
 > It does not provide individualized financial, investment, tax, or legal advice.
 
-FinLab does not give personalised recommendations, does not tell learners to buy
+FinLearnersLab does not give personalised recommendations, does not tell learners to buy
 specific securities, and does not imply that simulated outcomes guarantee real-world
 outcomes. The simulations are simplified teaching models and are described as such.

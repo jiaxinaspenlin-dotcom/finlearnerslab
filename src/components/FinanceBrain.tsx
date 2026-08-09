@@ -53,15 +53,15 @@ const STATE_CLASS: Record<ConceptState, string> = {
 
 /** Node fill by state. Always paired with a text label — never colour alone. */
 const NODE_FILL: Record<ConceptState, string> = {
-  not_explored: "var(--finlab-surface-sunken)",
-  explored: "var(--finlab-caution-wash)",
-  practiced: "var(--finlab-positive-wash)",
+  not_explored: "var(--finlearnerslab-surface-sunken)",
+  explored: "var(--finlearnerslab-caution-wash)",
+  practiced: "var(--finlearnerslab-positive-wash)",
 };
 
 const NODE_STROKE: Record<ConceptState, string> = {
-  not_explored: "var(--finlab-border-strong)",
-  explored: "var(--finlab-caution)",
-  practiced: "var(--finlab-positive)",
+  not_explored: "var(--finlearnerslab-border-strong)",
+  explored: "var(--finlearnerslab-caution)",
+  practiced: "var(--finlearnerslab-positive)",
 };
 
 interface Props {
@@ -131,7 +131,7 @@ export function FinanceBrain({ states, labTitles }: Props) {
    *
    * Opening a concept and FOLLOWING A CONNECTION to reach it are different
    * actions: the second says the learner is tracing how ideas relate, which is
-   * exactly what the map is for. Both are FinLab-internal analytics and neither
+   * exactly what the map is for. Both are FinLearnersLab-internal analytics and neither
    * reaches Ludwitt.
    */
   const open = useCallback(
@@ -325,7 +325,7 @@ function GraphView({
                 y1={from.y}
                 x2={to.x}
                 y2={to.y}
-                stroke="var(--finlab-border-strong)"
+                stroke="var(--finlearnerslab-border-strong)"
                 strokeWidth={dimmed ? 0.8 : 1.6}
                 opacity={dimmed ? 0.2 : 0.75}
               />
@@ -374,7 +374,7 @@ function GraphView({
                     // Size is uniform: it must never read as a mastery ranking.
                     r={isSelected ? 13 : 10}
                     fill={NODE_FILL[state]}
-                    stroke={isSelected ? "var(--finlab-focus)" : NODE_STROKE[state]}
+                    stroke={isSelected ? "var(--finlearnerslab-focus)" : NODE_STROKE[state]}
                     strokeWidth={isSelected ? 4 : 2.5}
                   />
                   <text
@@ -382,7 +382,7 @@ function GraphView({
                     y={position.y - 18}
                     textAnchor="middle"
                     fontSize="13"
-                    fill="var(--finlab-ink)"
+                    fill="var(--finlearnerslab-ink)"
                     className="pointer-events-none select-none"
                   >
                     {concept.label}
@@ -547,7 +547,7 @@ function ConceptPanel({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+          <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
             {CLUSTER_LABEL[concept.cluster]}
           </p>
           <h3 className="mt-1 text-xl font-semibold text-ink">{concept.label}</h3>

@@ -181,7 +181,7 @@ export const CONCEPTS: readonly Concept[] = [
     label: "APR",
     cluster: "borrowing",
     definition:
-      "An annual percentage rate. A lender applies a share of it each period — FinLab uses the nominal monthly rate, APR ÷ 12.",
+      "An annual percentage rate. A lender applies a share of it each period — FinLearnersLab uses the nominal monthly rate, APR ÷ 12.",
     whyItMatters:
       "It is the price of the borrowing, and it is charged on whatever is still owed, every month.",
     example: "21.9% APR is about 1.825% a month, which on $4,200 is roughly $77.",

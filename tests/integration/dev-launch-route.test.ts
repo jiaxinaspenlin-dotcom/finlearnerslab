@@ -123,7 +123,7 @@ describe("the development launcher when enabled", () => {
       Buffer.from(String(token).split(".")[1] ?? "", "base64url").toString(),
     );
 
-    expect(payload.email).toBe("finlab-dev-a@example.com");
+    expect(payload.email).toBe("finlearnerslab-dev-a@example.com");
   });
 });
 

@@ -4,15 +4,15 @@
   width="512"
   height="512"
   role="img"
-  aria-label="FinLab"
+  aria-label="FinLearnersLab"
 >
-  <title>FinLab</title>
+  <title>FinLearnersLab</title>
   <desc>
     A laboratory flask containing three ascending bars: financial experiments.
   </desc>
 
   <!--
-    FinLab app icon.
+    FinLearnersLab app icon.
 
     The idea is "financial experiments" — a laboratory flask whose contents are a
     rising figure. Deliberately not a bank mark, not a candlestick or ticker, and

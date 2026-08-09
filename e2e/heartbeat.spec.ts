@@ -8,7 +8,7 @@ import { syntheticLaunch } from "./support/launch";
  * Playwright's clock API fast-forwards time, so a 60-second interval is testable
  * in milliseconds without weakening the interval the product actually ships.
  *
- * The browser never learns anything about Ludwitt here: it posts to FinLab's own
+ * The browser never learns anything about Ludwitt here: it posts to FinLearnersLab's own
  * endpoint, and the server decides what — if anything — to report onward.
  */
 

@@ -1,4 +1,4 @@
-# FinLab — Architecture
+# FinLearnersLab — Architecture
 
 Status: **Stages 2A, 2B, 2C, and 3 complete.** Not registered, not deployed.
 
@@ -10,10 +10,10 @@ Status: **Stages 2A, 2B, 2C, and 3 complete.** Not registered, not deployed.
 Ludwitt/Hult launcher
    │  GET /launch?token={JWT}          (cross-site top-level navigation)
    ▼
-FinLab server
+FinLearnersLab server
    │  verify HS256 · check claims · match app_id
    │  resolve User by JWT `sub` · create or resume LearningSession
-   │  Set-Cookie: finlab_session  (opaque, httpOnly, SameSite=Lax)
+   │  Set-Cookie: finlearnerslab_session  (opaque, httpOnly, SameSite=Lax)
    ▼
 Redirect into the application
 
@@ -72,7 +72,7 @@ Ten tables, grouped by concern. Full definitions and inline rationale live in
   Personal data is isolated here so it can be minimised or purged independently.
 
 **Session**
-- `LearningSession` — one learning sitting. Also serves as the FinLab application
+- `LearningSession` — one learning sitting. Also serves as the FinLearnersLab application
   session.
 
 **Content**
@@ -83,7 +83,7 @@ Ten tables, grouped by concern. Full definitions and inline rationale live in
 
 **Integration evidence**
 - `LudwittEventRecord` — every delivery attempt and its outcome.
-- `InternalActivity` — FinLab's richer internal analytics, never sent to Ludwitt.
+- `InternalActivity` — FinLearnersLab's richer internal analytics, never sent to Ludwitt.
 
 ### Three decisions worth stating
 
@@ -113,7 +113,7 @@ usable session.
 | `path` | `/` | — |
 | Lifetime | ~8 hours, plus `expiresAt` enforced server-side | The cookie is a hint; the database row is the authority |
 
-**Create or resume.** On a valid launch, FinLab resumes an existing session for the
+**Create or resume.** On a valid launch, FinLearnersLab resumes an existing session for the
 same `(user, app_id)` when it is not expired, not revoked, and `lastActiveAt` is within
 **30 minutes**. Otherwise it creates a new session UUID. This stops a page refresh from
 fragmenting one learning sitting across many sessions, while still starting a genuinely

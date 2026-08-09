@@ -7,7 +7,7 @@ import { understandTheCostOfDebt } from "./03-cost-of-debt";
 import { makeYourMoneyWork } from "./04-make-your-money-work";
 
 /**
- * The lab registry — FinLab's learning content, and the source of truth for it.
+ * The lab registry — FinLearnersLab's learning content, and the source of truth for it.
  *
  * Content is validated HERE, at module load. A malformed lab throws on import,
  * which fails the build and every test rather than rendering an empty page.

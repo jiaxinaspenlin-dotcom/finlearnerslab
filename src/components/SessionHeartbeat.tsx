@@ -5,7 +5,7 @@ import { useEffect } from "react";
 /**
  * Session heartbeat.
  *
- * Pings FinLab's OWN endpoint every 60 seconds while a learning session is
+ * Pings FinLearnersLab's OWN endpoint every 60 seconds while a learning session is
  * genuinely active. The server resolves the session from the cookie and sends the
  * Ludwitt `session_heartbeat` — the browser never learns the app id, never holds
  * the API key, and never names an event.
@@ -41,7 +41,7 @@ let activeOwner: symbol | null = null;
 
 export function SessionHeartbeat() {
   useEffect(() => {
-    const owner = Symbol("finlab-heartbeat");
+    const owner = Symbol("finlearnerslab-heartbeat");
 
     // A second mount observes that one is already running and does nothing.
     if (activeOwner !== null) return;

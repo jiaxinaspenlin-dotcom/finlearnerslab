@@ -29,32 +29,32 @@ const UI_MIN = 3;
 
 /** Text tokens must clear AA against every surface they can legitimately sit on. */
 const TEXT_ON_SURFACES: ReadonlyArray<[foreground: string, surfaces: string[]]> = [
-  ["--finlab-ink", ["--finlab-bg", "--finlab-surface", "--finlab-surface-sunken"]],
+  ["--finlearnerslab-ink", ["--finlearnerslab-bg", "--finlearnerslab-surface", "--finlearnerslab-surface-sunken"]],
   [
-    "--finlab-ink-muted",
-    ["--finlab-bg", "--finlab-surface", "--finlab-surface-sunken"],
+    "--finlearnerslab-ink-muted",
+    ["--finlearnerslab-bg", "--finlearnerslab-surface", "--finlearnerslab-surface-sunken"],
   ],
   [
-    "--finlab-ink-subtle",
-    ["--finlab-bg", "--finlab-surface", "--finlab-surface-sunken"],
+    "--finlearnerslab-ink-subtle",
+    ["--finlearnerslab-bg", "--finlearnerslab-surface", "--finlearnerslab-surface-sunken"],
   ],
-  ["--finlab-accent", ["--finlab-bg", "--finlab-surface"]],
+  ["--finlearnerslab-accent", ["--finlearnerslab-bg", "--finlearnerslab-surface"]],
 ];
 
 /** Status colours are always rendered on their own wash. */
 const STATUS_PAIRS: ReadonlyArray<[foreground: string, background: string]> = [
-  ["--finlab-accent-on", "--finlab-accent"],
-  ["--finlab-positive", "--finlab-positive-wash"],
-  ["--finlab-caution", "--finlab-caution-wash"],
-  ["--finlab-critical", "--finlab-critical-wash"],
+  ["--finlearnerslab-accent-on", "--finlearnerslab-accent"],
+  ["--finlearnerslab-positive", "--finlearnerslab-positive-wash"],
+  ["--finlearnerslab-caution", "--finlearnerslab-caution-wash"],
+  ["--finlearnerslab-critical", "--finlearnerslab-critical-wash"],
 ];
 
 /** Non-text UI: meaningful boundaries and the focus ring. */
 const UI_PAIRS: ReadonlyArray<[foreground: string, background: string]> = [
-  ["--finlab-border-strong", "--finlab-bg"],
-  ["--finlab-border-strong", "--finlab-surface"],
-  ["--finlab-focus", "--finlab-bg"],
-  ["--finlab-focus", "--finlab-surface"],
+  ["--finlearnerslab-border-strong", "--finlearnerslab-bg"],
+  ["--finlearnerslab-border-strong", "--finlearnerslab-surface"],
+  ["--finlearnerslab-focus", "--finlearnerslab-bg"],
+  ["--finlearnerslab-focus", "--finlearnerslab-surface"],
 ];
 
 function resolve(palette: Record<string, string>, token: string): string {
@@ -69,20 +69,20 @@ describe.each([
 ])("%s palette", (_name, palette) => {
   it("defines every token it is expected to define", () => {
     const required = [
-      "--finlab-bg",
-      "--finlab-surface",
-      "--finlab-surface-sunken",
-      "--finlab-border",
-      "--finlab-border-strong",
-      "--finlab-ink",
-      "--finlab-ink-muted",
-      "--finlab-ink-subtle",
-      "--finlab-accent",
-      "--finlab-accent-on",
-      "--finlab-positive",
-      "--finlab-caution",
-      "--finlab-critical",
-      "--finlab-focus",
+      "--finlearnerslab-bg",
+      "--finlearnerslab-surface",
+      "--finlearnerslab-surface-sunken",
+      "--finlearnerslab-border",
+      "--finlearnerslab-border-strong",
+      "--finlearnerslab-ink",
+      "--finlearnerslab-ink-muted",
+      "--finlearnerslab-ink-subtle",
+      "--finlearnerslab-accent",
+      "--finlearnerslab-accent-on",
+      "--finlearnerslab-positive",
+      "--finlearnerslab-caution",
+      "--finlearnerslab-critical",
+      "--finlearnerslab-focus",
     ];
 
     for (const token of required) {

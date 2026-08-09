@@ -1,4 +1,4 @@
-// FinLab — Prisma schema
+// FinLearnersLab — Prisma schema
 //
 // Conventions used throughout this schema:
 //   * All money is stored as INTEGER CENTS (`Int`). Never floats, never Decimal-as-float.
@@ -29,7 +29,7 @@ enum EventDeliveryStatus {
 }
 
 /// The ONLY event names the Ludwitt Learning Events API accepts.
-/// Do not add values here — FinLab-internal analytics live in `InternalActivity`.
+/// Do not add values here — FinLearnersLab-internal analytics live in `InternalActivity`.
 enum LudwittEventType {
   lesson_started
   lesson_completed
@@ -41,7 +41,7 @@ enum LudwittEventType {
 // Identity
 // ---------------------------------------------------------------------------
 
-/// An internal FinLab learner. Deliberately holds no personal data itself —
+/// An internal FinLearnersLab learner. Deliberately holds no personal data itself —
 /// personal data is isolated in `LudwittIdentity` so it can be minimised or purged.
 model User {
   id        String   @id @default(uuid()) @db.Uuid
@@ -82,7 +82,7 @@ model LudwittIdentity {
 
 /// A single learning session, created (or resumed) by a validated Ludwitt launch.
 ///
-/// This row doubles as the FinLab application session: the browser holds an opaque
+/// This row doubles as the FinLearnersLab application session: the browser holds an opaque
 /// random token in an httpOnly cookie, and only the SHA-256 hash of that token is
 /// stored here. A database read therefore cannot mint a usable session cookie.
 model LearningSession {
@@ -260,7 +260,7 @@ model LudwittEventRecord {
   @@map("ludwitt_event_records")
 }
 
-/// Richer FinLab-internal analytics (lab_opened, option_selected, feedback_viewed, …).
+/// Richer FinLearnersLab-internal analytics (lab_opened, option_selected, feedback_viewed, …).
 /// These are NEVER sent to Ludwitt — the platform accepts only the four event names
 /// in `LudwittEventType`.
 model InternalActivity {
