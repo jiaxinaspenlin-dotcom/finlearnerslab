@@ -118,6 +118,39 @@ test("concept state is derived from the learner's own progress", async ({
   await expect(page.getByTestId("concept-state")).toHaveText("Practised");
 });
 
+test("following a connection opens the related concept and is recorded internally", async ({
+  page,
+}, testInfo) => {
+  const recorded: string[] = [];
+  await page.route("**/api/finance-brain/activity", async (route) => {
+    recorded.push(route.request().postData() ?? "");
+    await route.continue();
+  });
+
+  await syntheticLaunch(page, testInfo);
+  await page.goto("/finance-brain");
+  await page.getByTestId("view-list").click();
+
+  await page.getByRole("button", { name: "APR", exact: true }).click();
+  await expect(page.getByTestId("concept-panel")).toContainText("APR");
+
+  // Following a connection is a different action from opening a concept, and is
+  // recorded as such — internally only.
+  await page.getByTestId("follow-relationship").first().click();
+  await expect.poll(() => recorded.join("|")).toContain("relationship_viewed");
+
+  // It is never one of the four Ludwitt event names.
+  const payloads = recorded.join("|");
+  for (const platformEvent of [
+    "lesson_started",
+    "quiz_submitted",
+    "lesson_completed",
+    "session_heartbeat",
+  ]) {
+    expect(payloads).not.toContain(platformEvent);
+  }
+});
+
 test("shows no mastery score or ranking", async ({ page }, testInfo) => {
   await syntheticLaunch(page, testInfo);
   await page.goto("/finance-brain");

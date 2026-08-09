@@ -2,7 +2,7 @@
   "name": "finlab",
   "version": "0.1.0",
   "private": true,
-  "description": "FinLab — financial experiments for real life. Interactive personal-finance learning labs integrated with the Ludwitt/Hult learning platform.",
+  "description": "FinLab \u2014 financial experiments for real life. Interactive personal-finance learning labs integrated with the Ludwitt/Hult learning platform.",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -22,7 +22,9 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "prisma migrate reset --force"
+    "db:reset": "prisma migrate reset --force",
+    "db:reset-dev-data": "tsx scripts/reset-dev-data.ts",
+    "assets:generate": "node scripts/generate-images.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",

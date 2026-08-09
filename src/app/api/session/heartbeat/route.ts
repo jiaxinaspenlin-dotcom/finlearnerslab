@@ -1,12 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isSameOrigin } from "@/lib/http/origin";
+import { guardMutation, markActive } from "@/lib/http/route-helpers";
 import { sendLudwittEvent } from "@/lib/ludwitt/client";
-import {
-  SESSION_COOKIE_NAME,
-  resolveSessionFromToken,
-  touchSession,
-} from "@/lib/session/session";
 
 /**
  * Session heartbeat.
@@ -18,36 +13,29 @@ import {
  * nor coax this route into sending a different event type, because there is no
  * input channel through which to try.
  *
- * An expired or revoked session resolves to null and is refused.
+ * Uses the same `guardMutation` as every other mutating route (same-origin, then
+ * a live session), rather than repeating those checks by hand — one guard means
+ * one place to get right.
+ *
+ * An expired or revoked session resolves to null and is refused with 401, which
+ * is the signal the client uses to stop beating for good.
  */
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  // `SameSite=Lax` already blocks cross-site POSTs; this is the second layer.
-  if (!isSameOrigin(request)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  const guard = await guardMutation(request);
+  if (!guard.ok) return guard.response;
 
-  // Read the cookie from the request rather than via `next/headers`, so this
-  // handler is a plain function of its request and can be tested directly.
-  const session = await resolveSessionFromToken(
-    request.cookies.get(SESSION_COOKIE_NAME)?.value,
-  );
-
-  if (!session) {
-    return NextResponse.json({ error: "No active session" }, { status: 401 });
-  }
-
-  await touchSession(session.sessionId);
+  await markActive(guard.session);
 
   // Delivery failure must never fail the learner's request. The outcome is
   // recorded in LudwittEventRecord either way.
   try {
     await sendLudwittEvent({
       event: "session_heartbeat",
-      userId: session.ludwittUserId,
-      sessionId: session.sessionId,
+      userId: guard.session.ludwittUserId,
+      sessionId: guard.session.sessionId,
       metadata: {},
     });
   } catch (error) {

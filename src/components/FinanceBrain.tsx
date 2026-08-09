@@ -126,16 +126,33 @@ export function FinanceBrain({ states, labTitles }: Props) {
     return ids;
   }, [selectedId]);
 
-  const select = useCallback((id: string) => {
-    setSelectedId(id);
-    void fetch("/api/finance-brain/activity", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ activity: "concept_opened", conceptId: id }),
-    }).catch(() => {
-      // Internal analytics only. A failure must never interrupt exploring.
-    });
-  }, []);
+  /**
+   * Opens a concept and records how the learner got there.
+   *
+   * Opening a concept and FOLLOWING A CONNECTION to reach it are different
+   * actions: the second says the learner is tracing how ideas relate, which is
+   * exactly what the map is for. Both are FinLab-internal analytics and neither
+   * reaches Ludwitt.
+   */
+  const open = useCallback(
+    (id: string, via: "concept_opened" | "relationship_viewed" = "concept_opened") => {
+      setSelectedId(id);
+      void fetch("/api/finance-brain/activity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ activity: via, conceptId: id }),
+      }).catch(() => {
+        // Internal analytics only. A failure must never interrupt exploring.
+      });
+    },
+    [],
+  );
+
+  const select = useCallback((id: string) => open(id, "concept_opened"), [open]);
+  const follow = useCallback(
+    (id: string) => open(id, "relationship_viewed"),
+    [open],
+  );
 
   // Move focus to the panel when a concept opens, so keyboard and screen-reader
   // users are taken to the content rather than left where they were.
@@ -227,7 +244,7 @@ export function FinanceBrain({ states, labTitles }: Props) {
         concept={selected}
         stateOf={stateOf}
         labTitles={labTitles}
-        onSelect={select}
+        onFollow={follow}
         onClose={() => setSelectedId(null)}
       />
     </div>
@@ -483,7 +500,7 @@ function ConceptPanel({
   concept,
   stateOf,
   labTitles,
-  onSelect,
+  onFollow,
   onClose,
 }: {
   id: string;
@@ -491,7 +508,8 @@ function ConceptPanel({
   concept: Concept | null;
   stateOf: (id: string) => ConceptState;
   labTitles: Record<string, string>;
-  onSelect: (id: string) => void;
+  /** Opening a related concept FROM the panel is following a connection. */
+  onFollow: (id: string) => void;
   onClose: () => void;
 }) {
   if (!concept) {
@@ -577,8 +595,9 @@ function ConceptPanel({
                 </span>
                 <button
                   type="button"
-                  onClick={() => onSelect(relationship.to)}
+                  onClick={() => onFollow(relationship.to)}
                   className="text-accent underline"
+                  data-testid="follow-relationship"
                 >
                   {labelOf(relationship.to)}
                 </button>
@@ -588,8 +607,9 @@ function ConceptPanel({
               <li key={`in-${relationship.label}-${relationship.from}`}>
                 <button
                   type="button"
-                  onClick={() => onSelect(relationship.from)}
+                  onClick={() => onFollow(relationship.from)}
                   className="text-accent underline"
+                  data-testid="follow-relationship"
                 >
                   {labelOf(relationship.from)}
                 </button>
