@@ -182,7 +182,7 @@ values, so a misconfiguration cannot print a secret.
 ### 3. Schema and content
 
 ```bash
-npm run db:generate    # Prisma client
+npm run db:generate    # Prisma client (also run automatically by `npm run build`)
 npm run db:deploy      # apply migrations
 npm run db:seed        # upsert the authored labs and scenarios (idempotent)
 ```

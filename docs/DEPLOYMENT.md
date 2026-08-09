@@ -87,6 +87,11 @@ git check-ignore -v .env   # expect a match
 Import the repository. Framework detection handles Next.js and the defaults
 (`npm run build`, output `.next`) are correct. No build-command override is needed.
 
+`npm run build` is `prisma generate && next build`. The Prisma client is generated
+code and is gitignored, so the build has to produce it — Vercel runs the build script
+and nothing else, and without this the build fails with `Module not found:
+@/generated/prisma/client`.
+
 ### Environment variables
 
 Set these in **Project → Settings → Environment Variables**, scoped to **Production**.
