@@ -1,6 +1,6 @@
 # FinLab — Learning design
 
-Status: **design recorded, labs are built in Stage 2C and 3.**
+Status: **implemented (Stages 2C and 3).**
 
 ---
 
@@ -163,6 +163,22 @@ treated as part of the learning design rather than a polish pass.
 - Mobile responsiveness.
 - Charts carry textual equivalents, and every result has a screen-reader-readable
   summary.
+
+## 9a. Finance Brain
+
+A supplemental concept map, not a second curriculum. 24 concepts and 31 labelled
+relationships, all drawn from what the four labs already teach — nothing was invented
+to make the graph larger, because a map containing ideas the curriculum never covers
+sends a learner looking for a lesson that does not exist.
+
+Every edge carries a verb phrase, so a connection reads as a sentence: *emergency
+fund reduces reliance on credit*. An unlabelled line would only tell a learner that
+two things are somehow related, which they already assumed.
+
+Concept state is derived from existing progress — `Not explored`, `Explored`,
+`Practised` — with no numeric mastery score and no comparison between learners. Node
+size and brightness are uniform for the same reason: they must never read as a
+ranking.
 
 ## 9. Financial disclaimer
 

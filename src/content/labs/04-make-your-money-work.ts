@@ -11,6 +11,7 @@ import {
   type LabDefinition,
   type Observation,
   type ScenarioResult,
+  type ScenarioVisual,
 } from "../types";
 
 /**
@@ -164,6 +165,59 @@ function evaluateHorizon(
     });
   }
 
+  const horizonVisuals: ScenarioVisual[] = [
+    {
+      kind: "series",
+      xLabel: "Years",
+      yLabel: "Balance",
+      altText:
+        `Balance year by year over ${response.horizonYears} years. At a ` +
+        `hypothetical ${data.hypotheticalRates.investedPercent}% it reaches ` +
+        `${formatCents(invested.finalBalanceCents)}; at a hypothetical ` +
+        `${data.hypotheticalRates.savingsPercent}% it reaches ` +
+        `${formatCents(saved.finalBalanceCents)}. Both are assumptions, not forecasts.`,
+      series: [
+        {
+          label: `Hypothetical ${data.hypotheticalRates.investedPercent}%`,
+          tone: "positive",
+          points: invested.yearly.map((year) => ({
+            x: year.year,
+            y: year.balanceCents,
+          })),
+        },
+        {
+          label: `Hypothetical ${data.hypotheticalRates.savingsPercent}%`,
+          tone: "neutral",
+          points: saved.yearly.map((year) => ({
+            x: year.year,
+            y: year.balanceCents,
+          })),
+        },
+      ],
+    },
+    {
+      kind: "comparison",
+      altText:
+        `Of ${formatCents(invested.finalBalanceCents)}, ` +
+        `${formatCents(invested.totalContributedCents)} is money contributed and ` +
+        `${formatCents(invested.totalGrowthCents)} is hypothetical growth.`,
+      bars: [
+        {
+          label: "You contributed",
+          valueCents: invested.totalContributedCents,
+          caption: "Money you put in",
+          tone: "neutral",
+        },
+        {
+          label: "Hypothetical growth",
+          valueCents: invested.totalGrowthCents,
+          caption: "Not a forecast — an assumption's arithmetic",
+          tone: "positive",
+        },
+      ],
+    },
+  ];
+
   return {
     headline: `${formatCents(invested.finalBalanceCents)} after ${response.horizonYears} years (hypothetical)`,
     summary:
@@ -198,6 +252,7 @@ function evaluateHorizon(
       },
     ],
     observations,
+    visuals: horizonVisuals,
     assumptions: [
       `Both rates are HYPOTHETICAL assumptions chosen to illustrate arithmetic. They are not forecasts, expectations, or promises.`,
       "Real returns vary year to year, can be negative, and are not knowable in advance.",
@@ -351,6 +406,61 @@ function evaluateRisk(
     });
   }
 
+  const riskVisuals: ScenarioVisual[] = [
+    {
+      kind: "series",
+      xLabel: "Years",
+      yLabel: "Balance",
+      altText:
+        `Two hypothetical paths over ${response.goalYears} years, at ` +
+        `${profile.hypotheticalRangePercent[0]}% and ` +
+        `${profile.hypotheticalRangePercent[1]}%. They end at ` +
+        `${formatCents(low.finalBalanceCents)} and ` +
+        `${formatCents(high.finalBalanceCents)}. The gap between them is the risk, ` +
+        `expressed in money — neither line is a prediction.`,
+      series: [
+        {
+          label: `Lower end (${profile.hypotheticalRangePercent[0]}%)`,
+          tone: "caution",
+          points: low.yearly.map((year) => ({ x: year.year, y: year.balanceCents })),
+        },
+        {
+          label: `Upper end (${profile.hypotheticalRangePercent[1]}%)`,
+          tone: "positive",
+          points: high.yearly.map((year) => ({ x: year.year, y: year.balanceCents })),
+        },
+      ],
+    },
+    {
+      kind: "comparison",
+      altText:
+        `Contributions of ${formatCents(contributed)} land somewhere between ` +
+        `${formatCents(low.finalBalanceCents)} and ` +
+        `${formatCents(high.finalBalanceCents)} — a ${profile.spread} spread of ` +
+        `${formatCents(spreadCents)}.`,
+      bars: [
+        {
+          label: "You contribute",
+          valueCents: contributed,
+          caption: "Known",
+          tone: "neutral",
+        },
+        {
+          label: "Lower end",
+          valueCents: low.finalBalanceCents,
+          caption: `Hypothetical ${profile.hypotheticalRangePercent[0]}%`,
+          tone: "caution",
+        },
+        {
+          label: "Upper end",
+          valueCents: high.finalBalanceCents,
+          caption: `Hypothetical ${profile.hypotheticalRangePercent[1]}%`,
+          tone: "positive",
+        },
+      ],
+    },
+  ];
+
   return {
     headline: `${formatCents(low.finalBalanceCents)} – ${formatCents(high.finalBalanceCents)} (hypothetical range)`,
     summary:
@@ -383,6 +493,7 @@ function evaluateRisk(
       },
     ],
     observations,
+    visuals: riskVisuals,
     assumptions: [
       "Every rate here is a HYPOTHETICAL assumption used to illustrate how a range behaves. None is a forecast or an expectation.",
       "Real returns are not a fixed band. They vary, can be negative for long stretches, and are not knowable in advance.",

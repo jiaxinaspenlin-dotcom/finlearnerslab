@@ -280,6 +280,56 @@ function evaluateSafetyNet(
     summary,
     figures,
     observations,
+    visuals: [
+      {
+        kind: "allocation",
+        capLabel: data.expenseLabel,
+        capValueCents: data.expenseCents,
+        segments: data.sources.map((source) => ({
+          label: source.label,
+          valueCents: allocations[source.key] ?? 0,
+          tone: source.liquidity === "borrowed" ? "caution" : "positive",
+        })),
+        altText:
+          `Covering ${formatCents(data.expenseCents)}: ` +
+          data.sources
+            .map(
+              (source) =>
+                `${source.label} ${formatCents(allocations[source.key] ?? 0)}`,
+            )
+            .join(", ") +
+          `. Total covered ${formatCents(totalFunded)}` +
+          (shortfall > 0 ? `, ${formatCents(shortfall)} still unfunded.` : "."),
+      },
+      {
+        kind: "comparison",
+        altText:
+          `Liquid money before this cost ${formatCents(
+            liquidRemainingCents + liquidUsedCents,
+          )}, after ${formatCents(liquidRemainingCents)}. ` +
+          `Essential monthly costs ${formatCents(data.essentialMonthlyCostsCents)}.`,
+        bars: [
+          {
+            label: "Liquid before",
+            valueCents: liquidRemainingCents + liquidUsedCents,
+            caption: "Reachable quickly, before this cost",
+            tone: "neutral",
+          },
+          {
+            label: "Liquid after",
+            valueCents: liquidRemainingCents,
+            caption: "What is left for the next surprise",
+            tone: bufferMonths >= 1 ? "positive" : "caution",
+          },
+          {
+            label: "One month of essentials",
+            valueCents: data.essentialMonthlyCostsCents,
+            caption: "For scale",
+            tone: "neutral",
+          },
+        ],
+      },
+    ],
     assumptions: [
       "Interest on any borrowed portion uses a nominal monthly rate of APR ÷ 12, with no fees and no rate changes.",
       "The assumed repayment amount is the scenario's, not a recommendation.",

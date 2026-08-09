@@ -19,9 +19,13 @@ test("homepage renders the product identity", async ({ page }) => {
 test("homepage shows the educational disclaimer", async ({ page }) => {
   await page.goto("/");
 
-  await expect(
-    page.getByText(/does not provide individualized financial, investment, tax, or legal advice/i),
-  ).toBeVisible();
+  // Stage 3 shows it prominently in the page AND in the footer, so this is no
+  // longer a single node.
+  const disclaimer = page.getByText(
+    /does not provide individualized financial, investment, tax, or legal advice/i,
+  );
+  expect(await disclaimer.count()).toBeGreaterThanOrEqual(2);
+  await expect(disclaimer.first()).toBeVisible();
 });
 
 test("homepage has no detectable accessibility violations", async ({ page }) => {

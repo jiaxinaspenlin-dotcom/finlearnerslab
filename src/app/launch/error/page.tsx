@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
+import { Disclaimer, Eyebrow } from "@/components/ui/primitives";
+import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { env } from "@/lib/env";
 
 /**
- * Shown when a launch could not be verified.
+ * Shown when a launch could not be verified, or when an unauthenticated visitor
+ * reaches a learning page.
  *
- * Deliberately uninformative. The learner is told what to do; they are not told
- * whether the token was missing, expired, malformed, signed with the wrong
- * secret, or issued for a different app. That distinction is useful to an
- * attacker probing the endpoint and useless to a learner.
+ * Deliberately uninformative about WHY. The learner is told what to do; they are
+ * not told whether the token was missing, expired, malformed, signed with the
+ * wrong secret, or issued for a different app. That distinction is useful to
+ * someone probing the endpoint and useless to a learner.
  *
  * The reason code is logged server-side.
  */
@@ -22,32 +26,44 @@ export default function LaunchErrorPage() {
   const launcherUrl = env.ludwitt.launcherUrl;
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <div className="rounded-lg border border-border-subtle bg-surface p-8">
-        <p className="finlab-figure text-xs uppercase tracking-[0.2em] text-ink-subtle">
-          FinLab
-        </p>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 px-5 py-16 sm:px-6">
+      <div className="rounded-xl border border-border-subtle bg-surface p-6 sm:p-8">
+        <Eyebrow>FinLab</Eyebrow>
 
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           Launch FinLab from Ludwitt/Hult.
         </h1>
 
         <p className="mt-4 text-ink-muted">
-          FinLab opens from your Ludwitt/Hult course so your learning progress is
-          recorded against your account. Please start it from there.
+          FinLab opens from your Ludwitt/Hult course, so your learning session is
+          recorded against your account. Open it from there and you will land
+          straight in your labs.
+        </p>
+
+        <p className="mt-3 text-ink-muted">
+          If you arrived from a link you saved earlier, it will no longer work —
+          launches are deliberately short-lived.
         </p>
 
         {launcherUrl ? (
           <p className="mt-6">
             <a
-              className="inline-flex items-center rounded-md bg-accent px-4 py-2 font-medium text-accent-on hover:bg-accent-hover"
+              className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-on hover:bg-accent-hover"
               href={launcherUrl}
             >
               Go to Ludwitt/Hult
             </a>
           </p>
         ) : null}
+
+        <p className="mt-6">
+          <Link href="/" className="text-sm text-accent underline">
+            Read about FinLab
+          </Link>
+        </p>
       </div>
+
+      <Disclaimer text={EDUCATIONAL_DISCLAIMER} variant="footer" />
     </main>
   );
 }

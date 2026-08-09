@@ -24,6 +24,11 @@ export const INTERNAL_ACTIVITIES = [
   "scenario_retried",
   "reflection_submitted",
   "lab_completed",
+  // Finance Brain. Supplemental exploration — internal analytics only, never
+  // sent to Ludwitt, which accepts exactly four event names.
+  "finance_brain_opened",
+  "concept_opened",
+  "relationship_viewed",
 ] as const;
 
 export type InternalActivityType = (typeof INTERNAL_ACTIVITIES)[number];
@@ -39,6 +44,8 @@ export interface InternalActivityMetadata {
   readonly lab_id?: string;
   readonly scenario_id?: string;
   readonly attempt?: number;
+  /** Finance Brain: which concept was opened. A slug, never learner text. */
+  readonly concept_id?: string;
 }
 
 export async function recordInternalActivity(input: {

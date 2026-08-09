@@ -1,0 +1,165 @@
+import type { ReactNode } from "react";
+
+import type { ObservationTone } from "@/content/types";
+
+/**
+ * FinLab's visual primitives.
+ *
+ * A small, deliberate set: a modern financial laboratory reads as an analytical
+ * workbench — editorial type, quiet surfaces, restrained motion — not as a bank
+ * dashboard or a trading terminal. Everything here is a Server Component; nothing
+ * ships JavaScript for presentation.
+ *
+ * Tone is never carried by colour alone. Every toned element also states its
+ * meaning in words.
+ */
+
+export function Card({
+  children,
+  className = "",
+  as: Element = "div",
+  testId,
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: "div" | "section" | "article" | "li";
+  testId?: string;
+}) {
+  return (
+    <Element
+      className={`rounded-xl border border-border-subtle bg-surface ${className}`}
+      data-testid={testId}
+    >
+      {children}
+    </Element>
+  );
+}
+
+/** Small uppercase label. Used for lab numbers and section eyebrows. */
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return (
+    <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+      {children}
+    </p>
+  );
+}
+
+const TONE_CLASSES: Record<ObservationTone, string> = {
+  neutral: "border-border-strong bg-surface-sunken text-ink-muted",
+  positive: "border-positive bg-positive-wash text-positive",
+  caution: "border-caution bg-caution-wash text-caution",
+  critical: "border-critical bg-critical-wash text-critical",
+};
+
+/**
+ * A status pill. `label` is the meaning in words — the colour repeats it, it
+ * never replaces it.
+ */
+export function Pill({
+  tone = "neutral",
+  children,
+  testId,
+}: {
+  tone?: ObservationTone;
+  children: ReactNode;
+  testId?: string;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${TONE_CLASSES[tone]}`}
+      data-testid={testId}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** A figure: a number with the label that gives it meaning. */
+export function Figure({
+  label,
+  value,
+  emphasis = false,
+}: {
+  label: string;
+  value: string;
+  emphasis?: boolean;
+}) {
+  return (
+    <div className="rounded-lg border border-border-subtle bg-surface-sunken p-4">
+      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dd
+        className={`finlab-figure mt-1 text-ink ${emphasis ? "text-2xl" : "text-lg"}`}
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * The educational disclaimer, rendered prominently rather than buried.
+ *
+ * `variant="page"` is the in-content treatment; `variant="footer"` is the quieter
+ * repeat at the bottom of a page.
+ */
+export function Disclaimer({
+  text,
+  variant = "page",
+}: {
+  text: string;
+  variant?: "page" | "footer";
+}) {
+  if (variant === "footer") {
+    return (
+      <p className="text-sm text-ink-subtle" data-testid="disclaimer">
+        {text}
+      </p>
+    );
+  }
+
+  return (
+    <aside
+      aria-label="Educational disclaimer"
+      className="rounded-xl border border-border-strong bg-surface-sunken p-5"
+      data-testid="disclaimer"
+    >
+      <p className="finlab-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+        Educational simulation
+      </p>
+      <p className="mt-2 text-ink-muted">{text}</p>
+    </aside>
+  );
+}
+
+/** Section heading with an optional lead paragraph. */
+export function SectionHeading({
+  id,
+  eyebrow,
+  title,
+  lead,
+  level = 2,
+}: {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  level?: 2 | 3;
+}) {
+  const Heading = level === 2 ? "h2" : "h3";
+  return (
+    <div className="flex flex-col gap-2">
+      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+      <Heading
+        id={id}
+        className={
+          level === 2
+            ? "text-2xl font-semibold tracking-tight text-ink"
+            : "text-lg font-semibold text-ink"
+        }
+      >
+        {title}
+      </Heading>
+      {lead ? <p className="text-ink-muted">{lead}</p> : null}
+    </div>
+  );
+}

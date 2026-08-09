@@ -42,6 +42,52 @@ export interface Figure {
 }
 
 /**
+ * Deterministic chart data, computed by the evaluator alongside the figures.
+ *
+ * Charts are built from THIS, never from a client-side recalculation — the
+ * server stays the single source of every number a learner sees.
+ *
+ * `altText` is mandatory on every visual. A chart without a text equivalent is
+ * not information, it is decoration.
+ */
+export type ScenarioVisual =
+  /** Parts of a whole, against an optional cap (income, a cost to cover). */
+  | {
+      readonly kind: "allocation";
+      readonly altText: string;
+      readonly capLabel: string;
+      readonly capValueCents: number;
+      readonly segments: ReadonlyArray<{
+        readonly label: string;
+        readonly valueCents: number;
+        readonly tone: ObservationTone;
+      }>;
+    }
+  /** One or more lines over time. */
+  | {
+      readonly kind: "series";
+      readonly altText: string;
+      readonly xLabel: string;
+      readonly yLabel: string;
+      readonly series: ReadonlyArray<{
+        readonly label: string;
+        readonly tone: ObservationTone;
+        readonly points: ReadonlyArray<{ readonly x: number; readonly y: number }>;
+      }>;
+    }
+  /** Side-by-side magnitudes. */
+  | {
+      readonly kind: "comparison";
+      readonly altText: string;
+      readonly bars: ReadonlyArray<{
+        readonly label: string;
+        readonly valueCents: number;
+        readonly caption: string;
+        readonly tone: ObservationTone;
+      }>;
+    };
+
+/**
  * The outcome of evaluating one submission.
  *
  * `summary` is a single sentence that reads correctly on its own, so a screen
@@ -52,6 +98,8 @@ export interface ScenarioResult {
   readonly summary: string;
   readonly figures: readonly Figure[];
   readonly observations: readonly Observation[];
+  /** Optional chart data. Always accompanied by its own `altText`. */
+  readonly visuals?: readonly ScenarioVisual[];
   /**
    * The simplifications behind these numbers, in plain language. Always rendered
    * next to the figures — a projection without its assumptions is a claim.

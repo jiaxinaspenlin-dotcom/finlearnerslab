@@ -172,6 +172,49 @@ export function totalInterest(input: PayoffInput): Cents | null {
   return outcome.amortizes ? outcome.totalInterestCents : null;
 }
 
+/**
+ * The balance at the end of each month, sampled down to at most `maxPoints`.
+ *
+ * Separate from `simulatePayoff` so the common path never carries a long array,
+ * and additive: it changes no existing behaviour. Sampling keeps a 30-year
+ * payoff renderable without shipping 360 points to the browser.
+ *
+ * Returns an empty array when the balance never amortises — there is no curve to
+ * draw, and drawing a truncated one would imply an end that does not exist.
+ */
+export function payoffBalanceSeries(
+  input: PayoffInput,
+  maxPoints = 48,
+): ReadonlyArray<{ readonly month: number; readonly balanceCents: Cents }> {
+  const outcome = simulatePayoff(input);
+  if (!outcome.amortizes) return [];
+
+  const startingBalance = input.balanceCents;
+  const payment = input.monthlyPaymentCents;
+
+  const points: Array<{ month: number; balanceCents: Cents }> = [
+    { month: 0, balanceCents: startingBalance },
+  ];
+
+  let balance = startingBalance;
+  for (let month = 1; month <= outcome.months; month += 1) {
+    balance += monthlyInterest(balance, input.aprPercent);
+    balance = payment >= balance ? 0 : balance - payment;
+    points.push({ month, balanceCents: balance });
+    if (balance === 0) break;
+  }
+
+  if (points.length <= maxPoints) return points;
+
+  // Even sampling, always keeping the first and last points.
+  const step = (points.length - 1) / (maxPoints - 1);
+  const sampled: Array<{ month: number; balanceCents: Cents }> = [];
+  for (let i = 0; i < maxPoints; i += 1) {
+    sampled.push(points[Math.round(i * step)] ?? points[points.length - 1]!);
+  }
+  return sampled;
+}
+
 export interface PaymentComparison {
   readonly base: PayoffOutcome;
   readonly increased: PayoffOutcome;

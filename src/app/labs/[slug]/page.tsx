@@ -3,25 +3,26 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { LabCloseout } from "@/components/LabCloseout";
+import { LearnerChrome } from "@/components/LearnerChrome";
 import { ScenarioWorkbench } from "@/components/ScenarioWorkbench";
-import { getPublishedLab } from "@/content/labs";
+import { Disclaimer, Eyebrow, Pill } from "@/components/ui/primitives";
+import { PUBLISHED_LABS, getPublishedLab } from "@/content/labs";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { prisma } from "@/lib/db";
-import { openLab } from "@/lib/learning/service";
 import { buildFormSpec } from "@/lib/learning/scenario-form";
+import { openLab } from "@/lib/learning/service";
 import { getCurrentSession } from "@/lib/session/session";
 
 /**
- * A lab.
+ * A lab: the full learning loop on one page.
  *
- * Minimal by design — Stage 3 builds the polished workbench on top of exactly
- * this server contract. What matters here is that the full learning loop works
- * end to end: concept → scenario → decision → feedback → retry → reflection →
- * completion, with the platform events fired at the right transitions.
+ * Concept, then experiments, then reflection and completion — in that order,
+ * because the order is the pedagogy. The concept section is deliberately short;
+ * the experiment is where the learning happens.
  *
- * Opening the page IS the genuine start of a lab, so it calls `openLab`, which
+ * Opening this page IS the genuine start of a lab, so it calls `openLab`, which
  * sends `lesson_started` at most once per session per lab. A refresh re-renders
- * but does not re-send.
+ * and does not re-send.
  */
 
 export const dynamic = "force-dynamic";
@@ -47,21 +48,18 @@ export default async function LabPage({
 }) {
   const { slug } = await params;
 
+  // A malformed or unknown slug is a 404, never a server error.
   const lab = getPublishedLab(slug);
   if (!lab) notFound();
 
   const session = await getCurrentSession();
   if (!session) redirect("/launch/error");
 
-  // Genuine start of the lab. Idempotent per session.
   await openLab(session, lab.slug);
 
   const labRow = await prisma.lab.findUnique({
     where: { slug: lab.slug },
-    select: {
-      id: true,
-      scenarios: { select: { id: true, slug: true } },
-    },
+    select: { id: true, scenarios: { select: { id: true, slug: true } } },
   });
 
   const [attempts, reflection, progress] = await Promise.all([
@@ -98,96 +96,147 @@ export default async function LabPage({
   const scenarioIdBySlug = new Map(
     (labRow?.scenarios ?? []).map((scenario) => [scenario.slug, scenario.id]),
   );
+  const attemptsFor = (scenarioSlug: string) =>
+    attemptsByScenarioId.get(scenarioIdBySlug.get(scenarioSlug) ?? "") ?? 0;
 
-  const requiredTotal = lab.scenarios.filter((scenario) => scenario.required).length;
-  const requiredDone = lab.scenarios.filter(
-    (scenario) =>
-      scenario.required &&
-      (attemptsByScenarioId.get(scenarioIdBySlug.get(scenario.slug) ?? "") ?? 0) > 0,
+  const requiredScenarios = lab.scenarios.filter((scenario) => scenario.required);
+  const requiredDone = requiredScenarios.filter(
+    (scenario) => attemptsFor(scenario.slug) > 0,
   ).length;
+  const isComplete = progress?.completedAt != null;
+
+  const nextLab =
+    PUBLISHED_LABS.find((candidate) => candidate.order === lab.order + 1) ?? null;
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
-      <nav aria-label="Breadcrumb">
-        <Link href="/labs" className="text-sm text-accent underline">
-          ← All labs
-        </Link>
-      </nav>
+    <LearnerChrome current="labs">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-5 py-10 sm:px-6">
+        <nav aria-label="Breadcrumb">
+          <Link
+            href="/labs"
+            className="inline-flex min-h-11 items-center text-sm text-accent underline"
+          >
+            ← All labs
+          </Link>
+        </nav>
 
-      <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink">
-          {lab.title}
-        </h1>
-        <p className="text-lg text-ink-muted">{lab.shortDescription}</p>
-        <p
-          className="finlab-figure text-sm text-ink-subtle"
-          data-testid="lab-progress"
-        >
-          {requiredDone} of {requiredTotal} required scenarios submitted
-          {progress?.completedAt ? " · complete" : ""}
-        </p>
-      </header>
+        {/* ------------------------------------------------------- Lab header */}
+        <header className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Eyebrow>Lab {String(lab.order).padStart(2, "0")}</Eyebrow>
+            <Pill tone={isComplete ? "positive" : requiredDone > 0 ? "caution" : "neutral"}>
+              {isComplete
+                ? "Completed"
+                : requiredDone > 0
+                  ? "In progress"
+                  : "Not started"}
+            </Pill>
+          </div>
 
-      <section aria-labelledby="objectives-heading">
-        <h2 id="objectives-heading" className="text-xl font-semibold text-ink">
-          What you will come away understanding
-        </h2>
-        <ul className="mt-3 list-disc pl-5 text-ink-muted">
-          {lab.objectives.map((objective) => (
-            <li key={objective}>{objective}</li>
+          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            {lab.title}
+          </h1>
+          <p className="text-lg text-ink-muted">{lab.shortDescription}</p>
+
+          <p
+            className="finlab-figure text-sm text-ink-subtle"
+            data-testid="lab-progress"
+          >
+            {requiredDone} of {requiredScenarios.length} experiments submitted ·{" "}
+            {lab.concept.points.length} concepts · reflection to finish
+          </p>
+
+          <section
+            aria-labelledby="objectives-heading"
+            className="rounded-xl border border-border-subtle bg-surface p-5"
+          >
+            <h2
+              id="objectives-heading"
+              className="text-base font-semibold text-ink"
+            >
+              What you will come away understanding
+            </h2>
+            <ul className="mt-3 flex flex-col gap-1.5 text-ink-muted">
+              {lab.objectives.map((objective) => (
+                <li key={objective} className="flex gap-2">
+                  <span aria-hidden="true" className="text-ink-subtle">
+                    ·
+                  </span>
+                  {objective}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </header>
+
+        {/* ---------------------------------------------------------- Concept */}
+        <section aria-labelledby="concept-heading" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Eyebrow>The idea</Eyebrow>
+            <h2
+              id="concept-heading"
+              className="text-2xl font-semibold tracking-tight text-ink"
+            >
+              Before you decide
+            </h2>
+          </div>
+
+          <p className="text-lg text-ink-muted">{lab.concept.summary}</p>
+
+          <dl className="grid gap-3 sm:grid-cols-2">
+            {lab.concept.points.map((point) => (
+              <div
+                key={point.title}
+                className="rounded-xl border border-border-subtle bg-surface p-4"
+              >
+                <dt className="font-medium text-ink">{point.title}</dt>
+                <dd className="mt-1.5 text-sm text-ink-muted">{point.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* ------------------------------------------------------- Experiments */}
+        <section aria-labelledby="scenarios-heading" className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <Eyebrow>Experiments</Eyebrow>
+            <h2
+              id="scenarios-heading"
+              className="text-2xl font-semibold tracking-tight text-ink"
+            >
+              Make a decision
+            </h2>
+          </div>
+
+          {lab.scenarios.map((scenario, index) => (
+            <ScenarioWorkbench
+              key={scenario.slug}
+              labSlug={lab.slug}
+              scenarioSlug={scenario.slug}
+              index={index + 1}
+              total={lab.scenarios.length}
+              title={scenario.title}
+              prompt={scenario.prompt}
+              spec={buildFormSpec(scenario)}
+              initialAttemptCount={attemptsFor(scenario.slug)}
+            />
           ))}
-        </ul>
-      </section>
+        </section>
 
-      <section
-        aria-labelledby="concept-heading"
-        className="rounded-lg border border-border-subtle bg-surface p-6"
-      >
-        <h2 id="concept-heading" className="text-xl font-semibold text-ink">
-          The idea
-        </h2>
-        <p className="mt-2 text-ink-muted">{lab.concept.summary}</p>
+        <LabCloseout
+          labSlug={lab.slug}
+          reflectionPrompt={lab.reflectionPrompt}
+          initialReflection={reflection?.response ?? ""}
+          initiallyCompleted={isComplete}
+          conceptCount={lab.concept.points.length}
+          requiredScenarioCount={requiredScenarios.length}
+          nextLab={nextLab ? { slug: nextLab.slug, title: nextLab.title } : null}
+        />
 
-        <dl className="mt-4 flex flex-col gap-4">
-          {lab.concept.points.map((point) => (
-            <div key={point.title}>
-              <dt className="font-medium text-ink">{point.title}</dt>
-              <dd className="text-ink-muted">{point.body}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section aria-labelledby="scenarios-heading" className="flex flex-col gap-6">
-        <h2 id="scenarios-heading" className="text-xl font-semibold text-ink">
-          Experiments
-        </h2>
-
-        {lab.scenarios.map((scenario) => (
-          <ScenarioWorkbench
-            key={scenario.slug}
-            labSlug={lab.slug}
-            scenarioSlug={scenario.slug}
-            title={scenario.title}
-            prompt={scenario.prompt}
-            spec={buildFormSpec(scenario)}
-            initialAttemptCount={
-              attemptsByScenarioId.get(scenarioIdBySlug.get(scenario.slug) ?? "") ?? 0
-            }
-          />
-        ))}
-      </section>
-
-      <LabCloseout
-        labSlug={lab.slug}
-        reflectionPrompt={lab.reflectionPrompt}
-        initialReflection={reflection?.response ?? ""}
-        initiallyCompleted={progress?.completedAt !== null && progress?.completedAt !== undefined}
-      />
-
-      <footer className="mt-auto border-t border-border-subtle pt-6">
-        <p className="text-sm text-ink-subtle">{EDUCATIONAL_DISCLAIMER}</p>
-      </footer>
-    </main>
+        <footer className="mt-auto border-t border-border-subtle pt-6">
+          <Disclaimer text={EDUCATIONAL_DISCLAIMER} variant="footer" />
+        </footer>
+      </main>
+    </LearnerChrome>
   );
 }

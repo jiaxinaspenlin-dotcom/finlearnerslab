@@ -16,7 +16,7 @@ milestones are reported back as platform learning events.
 
 ## Status
 
-Built in stages. **Stages 1 through 2C are complete.**
+Built in stages. **Stages 1 through 3 are complete.**
 
 | Stage | Scope | State |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Built in stages. **Stages 1 through 2C are complete.**
 | 2A | Foundation: app, database, environment validation, tests, CI, docs | Complete |
 | 2B | Ludwitt integration: JWT launch, sessions, event client, metrics client | Complete |
 | 2C | Learning engine: labs, scenarios, attempts, reflections, financial maths | **Complete** |
-| 3 | Public and learner UI | Not started |
+| 3 | Public and learner UI, Finance Brain, heartbeat, accessibility | **Complete** |
 | 4 | Launch readiness: icon, registration content, security review | Not started |
 
 The application is **not registered** with Ludwitt/Hult and **not deployed**.
@@ -230,6 +230,9 @@ _Full contract: [docs/LUDWITT-INTEGRATION.md](docs/LUDWITT-INTEGRATION.md)._
 | `POST /api/labs/[slug]/complete` | Completes a lab. Takes **no body** — the server decides. |
 | `GET /api/progress` | This learner's own progress. |
 | `POST /api/session/heartbeat` | Session heartbeat. Reads **no request body**. |
+| `GET /finance-brain` | The concept map. Graph and list views. |
+| `GET /progress` | The learner's own progress. |
+| `POST /api/finance-brain/activity` | Internal-only exploration analytics. Never reaches Ludwitt. |
 | `GET /api/dev/launch` | Development-only synthetic launcher. **404 in production.** |
 
 ### Trying it locally
@@ -288,6 +291,24 @@ _Detail: [docs/LUDWITT-INTEGRATION.md](docs/LUDWITT-INTEGRATION.md)._ FinLab is 
 registered. The exact values to enter are prepared in Stage 4.
 
 ---
+
+## Finance Brain
+
+A supplemental concept map of the ideas the four labs teach — 24 concepts, 31
+labelled relationships. Every concept routes back into the lab that practises it;
+it never becomes a competing curriculum.
+
+Two equal views, not a graph with a fallback: **Graph** shows spatial structure,
+**List** carries the same concepts and the same labelled relationships as semantic
+HTML. Narrow viewports default to the list. The layout is precomputed with a seeded
+simulation, so positions are identical on every visit and nothing animates.
+
+Concept state (`Not explored` / `Explored` / `Practised`) is derived from progress
+the learner already has. There is no mastery score and no ranking.
+
+Browsing is recorded as FinLab-internal analytics only — `finance_brain_opened`,
+`concept_opened`, `relationship_viewed`. Ludwitt still receives exactly four event
+names, and none of these is one of them.
 
 ## Privacy
 

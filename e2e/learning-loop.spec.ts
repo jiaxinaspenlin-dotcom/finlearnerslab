@@ -41,14 +41,23 @@ test("a learner completes Lab 01 end to end", async ({ page }, testInfo) => {
     "completed 0 of 4 labs",
   );
 
-  await page.getByRole("link", { name: /Lab 01 — Build a Budget/ }).click();
+  // Linked twice on the dashboard: the "continue" call to action and the card
+  // title. Either is correct; take the card.
+  await page
+    .getByTestId("lab-card-build-a-budget")
+    .getByRole("link", { name: /Lab 01 — Build a Budget/ })
+    .click();
   await expect(page).toHaveURL(/\/labs\/build-a-budget$/);
 
   // Concept before decision.
   await expect(
     page.getByRole("heading", { name: "What you will come away understanding" }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The idea" })).toBeVisible();
+  // Stage 3 names the concept section heading "Before you decide", with "The idea"
+  // as its eyebrow label.
+  await expect(
+    page.getByRole("heading", { name: "Before you decide" }),
+  ).toBeVisible();
 
   await fillBudget(page);
 
@@ -158,26 +167,25 @@ test("the investing lab labels every rate as hypothetical", async ({
   expect(body.toLowerCase()).not.toContain("risk-free");
 });
 
-test("an invalid submission is rejected with an accessible message", async ({
+test("drawing more than a source holds is refused with an accessible message", async ({
   page,
 }, testInfo) => {
   await syntheticLaunch(page, testInfo);
 
   await page.goto("/labs/build-your-safety-net");
 
-  // $900 available is $600; drawing $700 must be refused by the server.
-  await page
-    .getByTestId("scenario-car-repair")
-    .locator('input[name="emergency_savings"]')
-    .fill("700.00");
-  await page
-    .getByTestId("scenario-car-repair")
-    .getByTestId("submit-decision")
-    .click();
+  // Emergency savings holds $600; asking for $700 is refused.
+  const scenario = page.getByTestId("scenario-car-repair");
+  await scenario.locator('input[name="emergency_savings"]').fill("700.00");
 
-  const errors = page.getByTestId("scenario-errors");
-  await expect(errors).toBeVisible();
-  await expect(errors).toHaveAttribute("role", "alert");
+  // Stage 3 blocks the submission in the browser rather than letting it round-trip
+  // only to fail — the field is marked invalid and Submit is unavailable. The
+  // server-side refusal of the same payload is covered in the integration tests.
+  await expect(scenario.getByTestId("submit-decision")).toBeDisabled();
+  await expect(
+    scenario.locator('input[name="emergency_savings"]'),
+  ).toHaveAttribute("aria-invalid", "true");
+  await expect(scenario.getByText(/Cannot be more than \$600\.00/)).toBeVisible();
 });
 
 test("the lab page is keyboard operable and passes axe", async ({

@@ -1,7 +1,6 @@
 # FinLab — Architecture
 
-Status: **Stages 2A, 2B, and 2C complete.** Sections marked _Stage 3_ describe the
-agreed design for work not yet written.
+Status: **Stages 2A, 2B, 2C, and 3 complete.** Not registered, not deployed.
 
 ---
 
@@ -52,8 +51,9 @@ src/
     dev/               server-only synthetic launcher (dev-only, fails closed)
     finance/           pure deterministic calculators (money · budget · debt · growth)
     learning/          service (open/submit/reflect/complete) · progress · activity
-  content/             types · schema · labs/ (the authored source of truth)
-  components/          minimal workbench UI; Stage 3 replaces it
+    finance-brain/     deterministic, precomputed concept-graph layout
+  content/             types · schema · labs/ · finance-brain (authored content)
+  components/          UI · charts/ · ui/ primitives · heartbeat · concept map
   generated/prisma/    Prisma client output. Generated, gitignored, never edited.
 prisma/                schema · migrations · idempotent seed
 tests/                 Vitest unit and integration suites
@@ -215,6 +215,28 @@ required scenario plus a reflection where the lab demands one, then claims compl
 with a conditional `updateMany` guarded on `completedAt: null`. Only the request that
 actually sets the timestamp sends `lesson_completed`, so completion is idempotent
 under refresh and under concurrency.
+
+## 9b. The user interface
+
+Server Components by default. Four components are interactive and therefore
+client-side: the scenario workbench, the lab closeout, the concept map, and the
+heartbeat. Everything else — pages, cards, charts, primitives — ships no JavaScript.
+
+**Charts are hand-written SVG**, built from a `visuals` payload the evaluator
+computes alongside the figures. No charting dependency, and nothing recalculates a
+number in the browser: the running total in the workbench is a live preview built
+from the same shared `dollarsToCents`, but the server stays authoritative at
+submission. Every chart carries a mandatory `altText` rendered as a visible caption,
+so the information survives without the picture.
+
+**Nothing animates.** There are no transitions on data, no counters, and no physics
+in the concept graph — its layout is precomputed once with a seeded generator. The
+global `prefers-reduced-motion` rule is therefore a backstop rather than the
+mechanism, which is why the product is identical with motion disabled.
+
+**The heartbeat lives in the learning chrome only**, so an open marketing tab never
+reports activity. It stops on a hidden tab, on a 401/403, on unmount, and after an
+absolute cap; a module-level guard prevents duplicate timers across remounts.
 
 ## 10. Deployment
 

@@ -4,6 +4,7 @@ import {
   comparePaymentIncrease,
   formatCents,
   monthlyInterest,
+  payoffBalanceSeries,
   simulatePayoff,
   type Cents,
 } from "@/lib/finance";
@@ -13,6 +14,7 @@ import {
   type Figure,
   type Observation,
   type ScenarioResult,
+  type ScenarioVisual,
 } from "../types";
 
 /**
@@ -230,6 +232,105 @@ function evaluateDebtPlan(
     });
   }
 
+  // --- Charts, built only from what the simulator actually produced --------
+  const visuals: ScenarioVisual[] = [];
+
+  if (chosen.amortizes) {
+    const chosenSeries = payoffBalanceSeries({
+      balanceCents: data.balanceCents,
+      aprPercent: data.aprPercent,
+      monthlyPaymentCents: payment,
+    });
+    const increasedSeries = comparison.increased.amortizes
+      ? payoffBalanceSeries({
+          balanceCents: data.balanceCents,
+          aprPercent: data.aprPercent,
+          monthlyPaymentCents: payment + data.comparisonIncreaseCents,
+        })
+      : [];
+
+    visuals.push({
+      kind: "series",
+      xLabel: "Months",
+      yLabel: "Balance",
+      altText:
+        `Balance falls from ${formatCents(data.balanceCents)} to zero over ` +
+        `${chosen.months} months at ${formatCents(payment)} a month` +
+        (increasedSeries.length > 0
+          ? `, or over ${(comparison.increased as { months: number }).months} months at ` +
+            `${formatCents(payment + data.comparisonIncreaseCents)} a month.`
+          : "."),
+      series: [
+        {
+          label: `${formatCents(payment)} a month`,
+          tone: "neutral",
+          points: chosenSeries.map((point) => ({
+            x: point.month,
+            y: point.balanceCents,
+          })),
+        },
+        ...(increasedSeries.length > 0
+          ? [
+              {
+                label: `${formatCents(payment + data.comparisonIncreaseCents)} a month`,
+                tone: "positive" as const,
+                points: increasedSeries.map((point) => ({
+                  x: point.month,
+                  y: point.balanceCents,
+                })),
+              },
+            ]
+          : []),
+      ],
+    });
+
+    visuals.push({
+      kind: "comparison",
+      altText:
+        `Of ${formatCents(chosen.totalPaidCents)} paid in total, ` +
+        `${formatCents(data.balanceCents)} is the balance itself and ` +
+        `${formatCents(chosen.totalInterestCents)} is interest.`,
+      bars: [
+        {
+          label: "The balance",
+          valueCents: data.balanceCents,
+          caption: "What you actually borrowed",
+          tone: "neutral",
+        },
+        {
+          label: "Interest",
+          valueCents: chosen.totalInterestCents,
+          caption: "The price of borrowing it",
+          tone: "caution",
+        },
+      ],
+    });
+  } else {
+    // No payoff curve exists. Show why, in the same visual language, rather than
+    // drawing a line that stops arbitrarily and implies an ending.
+    visuals.push({
+      kind: "comparison",
+      altText:
+        `Your payment of ${formatCents(payment)} is compared with the first ` +
+        `month's interest of ${formatCents(firstMonthInterest)}. The payment does ` +
+        `not exceed the interest, so the balance never falls.`,
+      bars: [
+        {
+          label: "Your payment",
+          valueCents: payment,
+          caption: "What you pay each month",
+          tone: "critical",
+        },
+        {
+          label: "Interest each month",
+          valueCents: firstMonthInterest,
+          caption: "What the balance costs before any payment",
+          tone: "neutral",
+        },
+      ],
+    });
+  }
+
   const summary = chosen.amortizes
     ? `Paying ${formatCents(payment)} a month clears the ` +
       `${formatCents(data.balanceCents)} balance in ${chosen.months} months, with ` +
@@ -246,6 +347,7 @@ function evaluateDebtPlan(
     summary,
     figures,
     observations,
+    visuals,
     assumptions: [
       "The monthly rate is the nominal APR ÷ 12. It is not an effective annual rate and does not compound daily.",
       "Interest accrues once a month on the balance carried into that month, and the payment is made after it accrues.",

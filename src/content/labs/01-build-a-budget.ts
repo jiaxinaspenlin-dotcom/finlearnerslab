@@ -360,6 +360,35 @@ function evaluateBudget(
       },
     ],
     observations,
+    visuals: [
+      {
+        kind: "allocation",
+        capLabel: "Monthly take-home pay",
+        capValueCents: data.monthlyIncomeCents,
+        segments: data.categories.map((category) => ({
+          label: category.label,
+          valueCents: allocations[category.key] ?? 0,
+          tone:
+            category.role === "saving" || category.role === "debt"
+              ? "positive"
+              : category.kind === "fixed"
+                ? "neutral"
+                : "caution",
+        })),
+        altText:
+          `Allocation against ${formatCents(data.monthlyIncomeCents)} of income: ` +
+          data.categories
+            .map(
+              (category) =>
+                `${category.label} ${formatCents(allocations[category.key] ?? 0)}`,
+            )
+            .join(", ") +
+          `. Total ${formatCents(totals.totalAllocatedCents)}, ` +
+          (remaining < 0
+            ? `overspent by ${formatCents(Math.abs(remaining))}.`
+            : `${formatCents(remaining)} unassigned.`),
+      },
+    ],
     assumptions: [
       "This is one month, with no irregular costs such as annual bills or a car repair.",
       "Take-home pay is treated as fixed and already after tax.",

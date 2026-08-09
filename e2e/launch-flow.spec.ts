@@ -20,7 +20,12 @@ test("a synthetic launch establishes a learning session", async ({ page }, testI
   await syntheticLaunch(page, testInfo);
 
   await expect(page).toHaveURL(/\/labs$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Your labs" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Financial experiments for real life.",
+    }),
+  ).toBeVisible();
 
   // Proof the session was resolved server-side, not merely that a cookie exists:
   // this line is rendered from a learner-scoped database query.
