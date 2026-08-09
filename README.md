@@ -16,14 +16,14 @@ milestones are reported back as platform learning events.
 
 ## Status
 
-Built in stages. **Stage 2A (Foundation) is complete.**
+Built in stages. **Stages 1 through 2C are complete.**
 
 | Stage | Scope | State |
 | --- | --- | --- |
 | 1 | Inspection and architecture plan | Complete |
 | 2A | Foundation: app, database, environment validation, tests, CI, docs | Complete |
-| 2B | Ludwitt integration: JWT launch, sessions, event client, metrics client | **Complete** |
-| 2C | Learning engine: labs, scenarios, attempts, reflections, financial maths | Not started |
+| 2B | Ludwitt integration: JWT launch, sessions, event client, metrics client | Complete |
+| 2C | Learning engine: labs, scenarios, attempts, reflections, financial maths | **Complete** |
 | 3 | Public and learner UI | Not started |
 | 4 | Launch readiness: icon, registration content, security review | Not started |
 
@@ -142,11 +142,31 @@ DIRECT_DATABASE_URL="postgresql://YOUR_USER@localhost:5432/finlab_test?schema=pu
   npm run db:test:setup
 ```
 
-The suite resolves its database from `TEST_DATABASE_URL`, then `DATABASE_URL`, then a
-local default naming your OS user. (Prisma, unlike `libpq`, will not infer a user from
-a connection string that omits one.)
+Set `TEST_DATABASE_URL` in `.env` to that same connection string. The suite resolves
+its database from `TEST_DATABASE_URL`, then `DATABASE_URL`, then a local default
+naming your OS user — `TEST_DATABASE_URL` is separate so a local test run can never
+truncate your development database. (Prisma, unlike `libpq`, will not infer a user
+from a connection string that omits one.)
 
 The Ludwitt platform is still never contacted — global `fetch` is disabled in tests.
+
+> **Postgres.app users (macOS).** Postgres.app gates connections behind a per-binary
+> permission dialog that cannot run headlessly, so the dev server and Playwright are
+> refused with `Postgres.app rejected "trust" authentication`. Give the role a password
+> and require it for FinLab's databases only — every other local database keeps its
+> existing `trust` rules:
+>
+> ```sql
+> ALTER ROLE your_user WITH PASSWORD 'choose-one';
+> ```
+> ```conf
+> # in pg_hba.conf, ABOVE the existing trust lines
+> local   finlab_dev,finlab_test   your_user                  scram-sha-256
+> host    finlab_dev,finlab_test   your_user   127.0.0.1/32   scram-sha-256
+> host    finlab_dev,finlab_test   your_user   ::1/128        scram-sha-256
+> ```
+>
+> Then `SELECT pg_reload_conf();` and put the password in your connection strings.
 
 ### Run it
 
@@ -179,6 +199,7 @@ Full annotated reference: [`.env.example`](.env.example).
 | `LUDWITT_SANDBOX_API_BASE` | no | Defaults to `https://sandbox.api.ludwitt.hult/v1`. |
 | `LUDWITT_PRODUCTION_API_BASE` | no | Defaults to `https://api.ludwitt.hult/v1`. |
 | `LUDWITT_LAUNCHER_URL` | no | Optional https link back to the platform launcher. |
+| `TEST_DATABASE_URL` | local tests | Test-database connection, kept separate from `DATABASE_URL`. |
 | `NEXT_PUBLIC_APP_URL` | yes | Public base URL. The only public-prefixed variable. |
 | `ENABLE_DEV_LAUNCH` | no | Development-only synthetic launcher. Must be `false` in production. |
 
@@ -201,7 +222,13 @@ _Full contract: [docs/LUDWITT-INTEGRATION.md](docs/LUDWITT-INTEGRATION.md)._
 | --- | --- |
 | `GET /launch?token={JWT}` | The platform launch endpoint. Verifies, creates or resumes a session, sets the cookie, redirects. |
 | `GET /launch/error` | The learner-safe "Launch FinLab from Ludwitt/Hult." message. No diagnostic detail. |
-| `GET /labs` | Learner landing page. Requires a valid session. |
+| `GET /labs` | Lab index and this learner's own progress. |
+| `GET /labs/[slug]` | A lab. Opening it sends `lesson_started`, at most once per session. |
+| `POST /api/labs/[slug]/open` | Marks a genuine lab start. |
+| `POST /api/labs/[slug]/scenarios/[scenarioSlug]/submit` | Submits one decision. Body carries **only** the answer. |
+| `POST /api/labs/[slug]/reflection` | Saves a private reflection. |
+| `POST /api/labs/[slug]/complete` | Completes a lab. Takes **no body** — the server decides. |
+| `GET /api/progress` | This learner's own progress. |
 | `POST /api/session/heartbeat` | Session heartbeat. Reads **no request body**. |
 | `GET /api/dev/launch` | Development-only synthetic launcher. **404 in production.** |
 

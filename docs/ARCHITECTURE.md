@@ -1,7 +1,7 @@
 # FinLab — Architecture
 
-Status: **Stages 2A (Foundation) and 2B (Ludwitt integration) complete.** Sections
-marked _Stage 2C/3_ describe the agreed design for work not yet written.
+Status: **Stages 2A, 2B, and 2C complete.** Sections marked _Stage 3_ describe the
+agreed design for work not yet written.
 
 ---
 
@@ -50,9 +50,10 @@ src/
     ludwitt/           jwt · transport · client · metrics · types  (server-only)
     session/           token generation/hashing, session lifecycle
     dev/               server-only synthetic launcher (dev-only, fails closed)
-    finance/           [2C] pure deterministic calculators
-  content/labs/        [2C] Lab and scenario content, authored in typed TypeScript
-  components/          [3]  UI
+    finance/           pure deterministic calculators (money · budget · debt · growth)
+    learning/          service (open/submit/reflect/complete) · progress · activity
+  content/             types · schema · labs/ (the authored source of truth)
+  components/          minimal workbench UI; Stage 3 replaces it
   generated/prisma/    Prisma client output. Generated, gitignored, never edited.
 prisma/                schema · migrations · idempotent seed
 tests/                 Vitest unit and integration suites
@@ -157,9 +158,12 @@ points that belong here:
   `next/headers`. That keeps each handler a plain function of its request — testable
   directly, with no request-scope shim.
 
-## 7. Financial calculation strategy _(Stage 2C)_
+## 7. Financial calculation strategy
 
-Pure functions in `src/lib/finance/`, with no I/O and no dependency on the request.
+Pure functions in `src/lib/finance/`, with no I/O and no dependency on the request:
+`money` (integer cents, rounding, parsing), `budget` (totals, remainder, shares),
+`debt` (APR conversion, monthly interest, payoff simulation, payment comparison), and
+`growth` (compounding, ranges).
 
 **No language model is ever used for a number.** Interest, balances, payoff estimates,
 percentages, compounding, and totals are computed in tested code. A model that is
@@ -191,6 +195,26 @@ tests, production build) against a `postgres:16` service container, then an `e2e
 
 All credentials in CI are synthetic and visibly so. Pull-request CI never requires real
 Ludwitt credentials and never contacts the platform.
+
+## 9a. The learning engine
+
+`src/lib/learning/service.ts` owns the four transitions. Every function takes a
+`ResolvedSession` produced from the cookie — nothing accepts an identity from a
+caller. Three rules matter most:
+
+**The domain write commits before delivery is attempted.** A platform outage can
+never lose an attempt, roll back progress, or fail a learner's request.
+
+**`lesson_started` is sent at most once per (learning session, lab).** The check is
+the `LudwittEventRecord` table itself. Session-scoped rather than lifetime-scoped: a
+learner returning in a genuinely new sitting has started a new lesson; a refresh or a
+second tab within one sitting has not.
+
+**Completion is derived, not asserted.** `completeLab` requires an attempt on every
+required scenario plus a reflection where the lab demands one, then claims completion
+with a conditional `updateMany` guarded on `completedAt: null`. Only the request that
+actually sets the timestamp sends `lesson_completed`, so completion is idempotent
+under refresh and under concurrency.
 
 ## 10. Deployment
 

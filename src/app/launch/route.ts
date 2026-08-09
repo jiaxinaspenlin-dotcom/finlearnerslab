@@ -44,16 +44,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   if (!verification.ok) {
     logLaunchFailure(verification.reason);
-    return harden(
-      NextResponse.redirect(new URL(LAUNCH_FAILURE_DESTINATION, request.url), 303),
-    );
+    return harden(redirectTo(LAUNCH_FAILURE_DESTINATION));
   }
 
   const session = await startLearningSession(verification.claims);
 
-  const response = harden(
-    NextResponse.redirect(new URL(LAUNCH_DESTINATION, request.url), 303),
-  );
+  const response = harden(redirectTo(LAUNCH_DESTINATION));
 
   response.cookies.set(
     SESSION_COOKIE_NAME,
@@ -62,6 +58,26 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   );
 
   return response;
+}
+
+/**
+ * Redirects using a RELATIVE `Location`, which the browser resolves against the
+ * host the learner actually used.
+ *
+ * Not `NextResponse.redirect(new URL(path, request.url))`: `request.url` is
+ * reconstructed from proxy and host headers and can name a different host than
+ * the browser is on — `127.0.0.1` becoming `localhost`, or an internal hostname
+ * behind a proxy. That silently changes origin mid-redirect, and the session
+ * cookie we just set for one host is then not sent to the other, so the learner
+ * lands on "Launch FinLab from Ludwitt/Hult." holding a perfectly valid session.
+ *
+ * A relative Location cannot have that problem. RFC 7231 permits it.
+ */
+function redirectTo(path: string): NextResponse {
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: path },
+  });
 }
 
 /**

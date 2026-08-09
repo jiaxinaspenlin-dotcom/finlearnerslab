@@ -22,9 +22,10 @@ test("a synthetic launch establishes a learning session", async ({ page }, testI
   await expect(page).toHaveURL(/\/labs$/);
   await expect(page.getByRole("heading", { level: 1, name: "Your labs" })).toBeVisible();
 
-  // Proof the session was resolved server-side, not merely that a cookie exists.
-  await expect(page.getByTestId("session-id")).toContainText(
-    /Session [0-9a-f-]{36}/,
+  // Proof the session was resolved server-side, not merely that a cookie exists:
+  // this line is rendered from a learner-scoped database query.
+  await expect(page.getByTestId("progress-summary")).toContainText(
+    /completed 0 of 4 labs/,
   );
 });
 

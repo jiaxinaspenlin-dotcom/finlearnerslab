@@ -35,10 +35,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   const { token } = await createSyntheticLaunchToken(env, label);
 
-  const destination = new URL("/launch", request.url);
-  destination.searchParams.set("token", token);
-
-  const response = NextResponse.redirect(destination, 303);
+  // A RELATIVE Location, for the same reason `/launch` uses one: an absolute URL
+  // built from `request.url` can name a different host than the browser is on
+  // (127.0.0.1 becoming localhost), which would set the session cookie on one
+  // origin and then navigate to another.
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: { Location: `/launch?token=${encodeURIComponent(token)}` },
+  });
   response.headers.set("Referrer-Policy", "no-referrer");
   response.headers.set("Cache-Control", "no-store");
   return response;

@@ -68,7 +68,7 @@ describe("GET /launch — a verified launch", () => {
     const response = await launchRoute(launchRequest(await launchToken()));
 
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe(`${ORIGIN}/labs`);
+    expect(response.headers.get("location")).toBe("/labs");
     expect(await testDb.learningSession.count()).toBe(1);
   });
 
@@ -104,6 +104,18 @@ describe("GET /launch — a verified launch", () => {
     expect(response.headers.get("Cache-Control")).toContain("no-store");
   });
 
+  it("redirects with a RELATIVE Location, so the cookie's host cannot change", async () => {
+    // Regression guard. Building the redirect from `request.url` resolved
+    // 127.0.0.1 to localhost, so the session cookie was set on one origin and
+    // the next navigation went to another — a valid session that looked absent.
+    const response = await launchRoute(launchRequest(await launchToken()));
+    const location = response.headers.get("location") ?? "";
+
+    expect(location).toBe("/labs");
+    expect(location.startsWith("/")).toBe(true);
+    expect(location).not.toMatch(/^https?:\/\//);
+  });
+
   it("resolves the learner by sub", async () => {
     await launchRoute(launchRequest(await launchToken()));
 
@@ -129,7 +141,7 @@ describe("GET /launch — a refused launch", () => {
     const response = await launchRoute(launchRequest(token));
 
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe(`${ORIGIN}/launch/error`);
+    expect(response.headers.get("location")).toBe("/launch/error");
   });
 
   it.each([
@@ -147,7 +159,7 @@ describe("GET /launch — a refused launch", () => {
   ])("refuses %s and creates no session", async (_label, makeToken) => {
     const response = await launchRoute(launchRequest(await makeToken()));
 
-    expect(response.headers.get("location")).toBe(`${ORIGIN}/launch/error`);
+    expect(response.headers.get("location")).toBe("/launch/error");
     expect(await testDb.learningSession.count()).toBe(0);
     expect(await testDb.user.count()).toBe(0);
   });

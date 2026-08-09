@@ -1,26 +1,31 @@
+import { randomUUID } from "node:crypto";
+
 import type { Page, TestInfo } from "@playwright/test";
 
 /**
- * Performs a synthetic Ludwitt launch as a learner unique to this worker.
+ * Performs a synthetic Ludwitt launch as a learner unique to this test run.
  *
- * Why the per-worker learner matters: a launch within the 30-minute resume
- * window continues the same learning session and rotates its cookie token,
- * because only the token's hash is stored and the previous value is
- * unrecoverable. Two browser contexts launching as the SAME learner therefore
- * invalidate each other's cookies.
+ * Two reasons the learner must be fresh every time:
  *
- * In a real browser that is harmless — a relaunch replaces the cookie in the one
- * cookie jar the tabs share. It only bites across independent contexts, which is
- * exactly what parallel Playwright workers are. Giving each worker its own
- * learner models reality (different people) instead of papering over it by
- * serialising the suite.
+ *  1. Learning progress PERSISTS. A learner who completed Lab 01 in a previous
+ *     run still has it completed, so a test asserting "0 of 4 completed" would
+ *     pass once and fail forever after. Sharing a learner across runs makes the
+ *     suite depend on its own history.
+ *  2. A launch within the 30-minute resume window continues the same session and
+ *     rotates its cookie token, because only the token's hash is stored. Two
+ *     browser contexts launching as the same learner therefore invalidate each
+ *     other's cookies — harmless in one real browser, but parallel Playwright
+ *     workers are independent contexts.
  *
- * `parallelIndex` is unique among concurrently running workers, which is the
- * only uniqueness required.
+ * A random label models what is actually true — these are different people —
+ * rather than papering over shared state by serialising the suite.
+ *
+ * The label must satisfy the dev launcher's `[a-z0-9-]{1,16}` pattern.
  */
 export async function syntheticLaunch(
   page: Page,
-  testInfo: TestInfo,
+  _testInfo: TestInfo,
 ): Promise<void> {
-  await page.goto(`/api/dev/launch?learner=w${testInfo.parallelIndex}`);
+  const learner = randomUUID().replace(/-/g, "").slice(0, 16);
+  await page.goto(`/api/dev/launch?learner=${learner}`);
 }

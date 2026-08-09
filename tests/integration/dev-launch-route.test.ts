@@ -39,7 +39,7 @@ describe("the development launcher when enabled", () => {
 
     expect(response.status).toBe(303);
 
-    const location = new URL(response.headers.get("location") ?? "");
+    const location = new URL(response.headers.get("location") ?? "", ORIGIN);
     expect(location.pathname).toBe("/launch");
     expect(location.searchParams.get("token")).toBeTruthy();
   });
@@ -50,9 +50,10 @@ describe("the development launcher when enabled", () => {
 
     const { GET } = await loadRoute();
     const response = await GET(request());
-    const token = new URL(response.headers.get("location") ?? "").searchParams.get(
-      "token",
-    );
+    const token = new URL(
+      response.headers.get("location") ?? "",
+      ORIGIN,
+    ).searchParams.get("token");
 
     const { verifyLaunchToken } = await import("@/lib/ludwitt/jwt");
     const { env } = await import("@/lib/env");
@@ -71,9 +72,10 @@ describe("the development launcher when enabled", () => {
 
     const { GET } = await loadRoute();
     const response = await GET(request());
-    const token = new URL(response.headers.get("location") ?? "").searchParams.get(
-      "token",
-    );
+    const token = new URL(
+      response.headers.get("location") ?? "",
+      ORIGIN,
+    ).searchParams.get("token");
 
     const payload = JSON.parse(
       Buffer.from(String(token).split(".")[1] ?? "", "base64url").toString(),
@@ -92,6 +94,7 @@ describe("the development launcher when enabled", () => {
       const response = await GET(request(path));
       const token = new URL(
         response.headers.get("location") ?? "",
+        ORIGIN,
       ).searchParams.get("token");
       return JSON.parse(
         Buffer.from(String(token).split(".")[1] ?? "", "base64url").toString(),
@@ -112,9 +115,10 @@ describe("the development launcher when enabled", () => {
       request("/api/dev/launch?learner=../../etc/passwd"),
     );
 
-    const token = new URL(response.headers.get("location") ?? "").searchParams.get(
-      "token",
-    );
+    const token = new URL(
+      response.headers.get("location") ?? "",
+      ORIGIN,
+    ).searchParams.get("token");
     const payload = JSON.parse(
       Buffer.from(String(token).split(".")[1] ?? "", "base64url").toString(),
     );

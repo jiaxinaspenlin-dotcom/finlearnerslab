@@ -10,26 +10,44 @@ import { env } from "@/lib/env";
  * any mutating request whose `Origin` is not this deployment, so a browser bug or
  * a future cookie-policy change does not silently become an exploitable gap.
  *
- * A missing `Origin` header is rejected too. Browsers send `Origin` on every POST;
- * its absence means the request did not come from a page we serve.
+ * The comparison is `Origin` against `Host` — the classic CSRF check. A page on
+ * another site cannot forge `Origin` (browsers set it), and `Host` is the name
+ * the browser used to reach us, so a match means the request came from a page we
+ * served.
+ *
+ * Deliberately NOT compared against `new URL(request.url).origin`: Next
+ * reconstructs that from proxy and host headers and can report a different host
+ * than the browser is actually on — `127.0.0.1` arriving as `localhost`. That
+ * mismatch rejected every legitimate same-origin POST with a 403.
+ *
+ * A missing `Origin` is rejected too. Browsers send it on every POST; its absence
+ * means the request did not come from a page we serve.
  */
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
 
-  const allowed = new Set<string>([env.appUrl]);
-
-  // The request's own host is trusted as well, so preview deployments and local
-  // ports work without reconfiguring NEXT_PUBLIC_APP_URL for each one.
+  let originHost: string;
   try {
-    allowed.add(new URL(request.url).origin);
-  } catch {
-    // A malformed request URL should not widen what we accept.
-  }
-
-  try {
-    return allowed.has(new URL(origin).origin);
+    originHost = new URL(origin).host.toLowerCase();
   } catch {
     return false;
   }
+  if (originHost === "") return false;
+
+  // Behind a proxy the original host arrives in `x-forwarded-host`; `host` then
+  // names the internal upstream, which the browser never saw.
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const host = (forwardedHost ?? request.headers.get("host") ?? "").toLowerCase();
+
+  if (host !== "" && originHost === host) return true;
+
+  // Fall back to the configured public URL, for deployments that rewrite Host.
+  try {
+    if (originHost === new URL(env.appUrl).host.toLowerCase()) return true;
+  } catch {
+    // A malformed configured URL must not widen what we accept.
+  }
+
+  return false;
 }
