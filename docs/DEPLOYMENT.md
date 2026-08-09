@@ -1,6 +1,7 @@
 # FinLearnersLab — Deployment
 
-**Nothing is deployed.** This is the prepared procedure, in the order it must run.
+Status: **deployed.** Vercel is live and Neon is migrated and seeded. This is the
+procedure, kept current so it can be repeated for a fresh environment.
 
 Target: **Vercel** (Next.js) + **Neon** (PostgreSQL).
 
@@ -103,9 +104,9 @@ message, never into a screenshot.
 | `DATABASE_URL` | Neon **pooled** connection string |
 | `DIRECT_DATABASE_URL` | Neon **direct** connection string |
 | `LUDWITT_ENV` | `production` |
-| `LUDWITT_APP_ID` | app UUID from registration — **pending** |
-| `LUDWITT_API_KEY` | production API key from registration — **pending** |
-| `LUDWITT_JWT_SECRET` | production JWT secret from registration — **pending** |
+| `LUDWITT_CLIENT_ID` | `le_341a97f778fba1030b0466` (or `LUDWITT_APP_ID`, which it falls back to) |
+| `LUDWITT_CLIENT_SECRET` | the secret issued at registration (or `LUDWITT_JWT_SECRET`) |
+| `LUDWITT_OAUTH_BASE` | `https://pitchrise.ludwitt.com` (default; may be omitted) |
 | `LUDWITT_SANDBOX_API_BASE` | `https://sandbox.api.ludwitt.hult/v1` |
 | `LUDWITT_PRODUCTION_API_BASE` | `https://api.ludwitt.hult/v1` |
 | `LUDWITT_LAUNCHER_URL` | platform launcher URL, if one is provided (optional) |
@@ -148,7 +149,7 @@ release includes a schema change.
 | --- | --- |
 | `npm run build` succeeds from a clean checkout | ✅ verified |
 | Every environment variable documented in `.env.example` | ✅ |
-| Migrations apply cleanly | ✅ locally; pending against Neon |
+| Migrations apply cleanly | ✅ applied to Neon; content seeded |
 | Session cookies `Secure` in production | ✅ |
 | `ENABLE_DEV_LAUNCH=false`, dev route 404s in production | ✅ verified by test |
 | Sandbox and production provably isolated | ✅ verified by test |
@@ -167,6 +168,8 @@ release includes a schema change.
 2. Visit `/launch` with no token — the learner-friendly message appears, with no
    cryptographic or internal detail.
 3. Visit `/api/dev/launch` — it must **404**.
+3a. Click **Sign in with Ludwitt** — it must reach `pitchrise.ludwitt.com`, and
+    consent must land you on `/labs` with a session.
 4. Confirm no `LUDWITT_API_KEY` or `LUDWITT_JWT_SECRET` appears anywhere in the client
    bundle (devtools → Sources → search).
 5. Confirm the **"Ludwitt Sandbox" badge is absent**.

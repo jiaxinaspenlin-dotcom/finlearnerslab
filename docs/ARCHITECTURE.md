@@ -1,18 +1,18 @@
 # FinLearnersLab — Architecture
 
-Status: **Stages 2A, 2B, 2C, and 3 complete.** Not registered, not deployed.
+Status: **built, registered, and deployed.** Learners sign in with Ludwitt OAuth.
 
 ---
 
 ## 1. Shape of the system
 
 ```
-Ludwitt/Hult launcher
-   │  GET /launch?token={JWT}          (cross-site top-level navigation)
+Sign in with Ludwitt
+   │  GET /auth/signin  → Ludwitt consent → GET /auth/callback?code&state
    ▼
 FinLearnersLab server
-   │  verify HS256 · check claims · match app_id
-   │  resolve User by JWT `sub` · create or resume LearningSession
+   │  verify state (constant time) · exchange code server-to-server
+   │  GET /api/oauth/userinfo · resolve User by `sub` · create or resume session
    │  Set-Cookie: finlearnerslab_session  (opaque, httpOnly, SameSite=Lax)
    ▼
 Redirect into the application
@@ -46,8 +46,8 @@ src/
     db.ts              server-only; Prisma client singleton
     disclaimer.ts      Required product copy, single source of truth
     http/origin.ts     Origin check for state-changing requests
-    ludwitt/           jwt · transport · client · metrics · types  (server-only)
-    session/           token generation/hashing, session lifecycle
+    ludwitt/           oauth · identifiers · jwt · client · metrics  (server-only)
+    session/           token hashing, session lifecycle, OAuth sign-in bridge
     dev/               server-only synthetic launcher (dev-only, fails closed)
     finance/           pure deterministic calculators (money · budget · debt · growth)
     learning/          service (open/submit/reflect/complete) · progress · activity
@@ -140,6 +140,17 @@ Surrounding whitespace is trimmed — that is an editing artefact of `.env` file
 and spelling are not forgiven.
 
 ## 6. Ludwitt integration
+
+**The platform is OAuth, not a JWT launcher.** It publishes no learning-events
+API — see [LUDWITT-INTEGRATION.md](LUDWITT-INTEGRATION.md) §1. Sign-in is an
+ordinary authorization-code flow with PKCE; the event client and the JWT launch
+route remain in the tree but target endpoints that do not exist, and are retained
+only until the Week 4 requirement is settled (§7 of that document).
+
+The OAuth flow reuses `startLearningSession` wholesale, so it inherits everything
+already built and tested: the learner keyed on the platform's `sub` rather than
+email, the 30-minute resume window, the opaque cookie whose SHA-256 hash alone is
+stored, and identity resolved from that cookie on every request.
 
 See [LUDWITT-INTEGRATION.md](LUDWITT-INTEGRATION.md) for the full contract. Structural
 points that belong here:

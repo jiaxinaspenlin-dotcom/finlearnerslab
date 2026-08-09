@@ -1,119 +1,100 @@
-# FinLearnersLab — Ludwitt/Hult registration
+# FinLearnersLab — Ludwitt registration
 
-**Status: NOT REGISTERED.** This document holds the final, approved metadata so it
-can be entered once, consistently, when registration is authorised.
+Status: **registered.** Client id `le_341a97f778fba1030b0466`.
 
-Values marked **PENDING** genuinely do not exist yet. They are not guesses and must
-not be invented — each one only becomes real at the deployment step named beside it.
+Values still marked **PENDING** genuinely do not exist yet. They are not guesses.
 
 ---
 
-## 1. The values to enter
+## 1. What is registered
 
 | Field | Value |
 | --- | --- |
-| `title` | `FinLearnersLab` |
-| `topic` | `Personal finance and financial literacy` |
-| `description` | See §2 below (766 characters) |
-| `icon_url` | **PENDING** — `https://<production-domain>/icon-512.png` once deployed |
-| `launch_url` | **PENDING** — `https://<production-domain>/launch` once deployed |
-| `repo_url` | `https://github.com/jiaxinaspenlin-dotcom/finlearnerslab` |
+| Title | `FinLearnersLab` |
+| Topic | `Personal finance and financial literacy` |
+| Client ID | `le_341a97f778fba1030b0466` |
+| Client secret | issued once; lives in `LUDWITT_CLIENT_SECRET`, never in git |
+| Redirect URI | `https://finlearnerslab.vercel.app/auth/callback` |
+| Scopes registered | `profile`, `credits:read`, `credits:spend` |
+| Scopes requested | **`profile` only** - see below |
+| Tier | Bring-your-own-backend (BYOB), 70% engineer revenue share |
+| Repository | `https://github.com/jiaxinaspenlin-dotcom/finlearnerslab` |
+| Icon | `https://finlearnerslab.vercel.app/icon-512.png` |
+| Production listing URL | **PENDING** - once the app appears in the catalogue |
+
+### Why only `profile`
+
+The app is registered for `credits:read` and `credits:spend`, but requests
+neither. FinLearnersLab computes every figure with pure, tested functions and
+makes no AI calls, so there is nothing to bill. Requesting spend permission the
+application cannot use would be asking a learner for power we have no use for.
+
+This also means the 70% revenue share has nothing to earn against today. That is
+a product decision, not an oversight: adding an AI feature purely to create a
+billable event would make the product worse.
 
 ## 2. Description
 
-Exactly as it should be submitted:
+Submitted description (766 characters):
 
 ```
-FinLearnersLab is an interactive financial-literacy application where learners build
-understanding by making decisions inside realistic simulations rather than by
-reading alone. Four labs cover budgeting, emergency funds and financial
+FinLearnersLab is an interactive financial-literacy application where learners
+build understanding by making decisions inside realistic simulations rather than
+by reading alone. Four labs cover budgeting, emergency funds and financial
 resilience, the cost of debt and how APR works, and introductory saving and
 investing concepts including compounding, time horizon, and diversification.
 Each lab presents a concept, puts the learner in a concrete situation, and
 responds to their decision with deterministic figures and an explanation of the
 tradeoffs it created, followed by a private written reflection. A companion
-concept map shows how the ideas connect across labs. FinLearnersLab is educational and
-does not provide individualized financial, investment, tax, or legal advice.
+concept map shows how the ideas connect across labs. FinLearnersLab is
+educational and does not provide individualized financial, investment, tax, or
+legal advice.
 ```
-
-766 characters — comfortably above the 100-character minimum.
 
 **What it deliberately does not claim.** No personalised financial advice, no
-financial planning, no investment recommendations, no guaranteed learning outcomes,
-and no AI-powered advice — FinLearnersLab contains no such feature, and every figure a
-learner sees is computed by tested deterministic functions rather than generated.
+financial planning, no investment recommendations, no guaranteed learning
+outcomes, and no AI-powered advice - the application contains no such feature.
 
-## 3. Values that become real later
+## 3. Where the credentials go
 
-| Value | Becomes real when | Where it then goes |
+| Value | Local `.env` | Vercel (Production) |
 | --- | --- | --- |
-| Production domain | Vercel deployment succeeds | `NEXT_PUBLIC_APP_URL`, `launch_url`, `icon_url` |
-| Repository URL | ✅ created | `https://github.com/jiaxinaspenlin-dotcom/finlearnerslab` |
-| `app_id` | ✅ issued | `LUDWITT_APP_ID` in Vercel and `.env` — a prefixed id such as `le_…`, not a UUID |
-| `api_key` | Registration returns HTTP 201 | `LUDWITT_API_KEY` in Vercel (never committed) |
-| `jwt_secret` | Registration returns HTTP 201 | `LUDWITT_JWT_SECRET` in Vercel (never committed) |
-| Production listing URL | The app appears in the Ludwitt catalogue | Week 4 submission |
-| Metrics snapshot | `GET /apps/{app_id}/metrics` is called against production | Week 4 submission |
+| Client ID | `LUDWITT_CLIENT_ID` | same |
+| Client secret | `LUDWITT_CLIENT_SECRET` | same, marked Sensitive |
 
-**Never paste `api_key` or `jwt_secret` into a chat, an issue, a commit, or a
-screenshot.** They go directly into Vercel's environment settings and a local
-`.env`, both of which are outside version control.
+Both fall back to `LUDWITT_APP_ID` / `LUDWITT_JWT_SECRET`, which is how the
+current deployment is configured. Either naming works.
 
-## 4. The registration request
+**Never paste the client secret into a chat, an issue, a commit, or a
+screenshot.** It goes directly into Vercel's environment settings and a local
+`.env`, both outside version control.
 
-Registration may be a portal form or the documented API call; both take the same
-values. If the API is used:
-
-```
-POST https://api.ludwitt.hult/v1/developer/apps
-Authorization: Bearer {developer_api_key}
-Content-Type: application/json
-```
-
-```json
-{
-  "title": "FinLearnersLab",
-  "description": "…the description from §2…",
-  "topic": "Personal finance and financial literacy",
-  "icon_url": "https://<production-domain>/icon-512.png",
-  "launch_url": "https://<production-domain>/launch",
-  "repo_url": "https://github.com/jiaxinaspenlin-dotcom/finlearnerslab"
-}
-```
-
-Success is **HTTP 201**, returning `app_id`, `api_key`, and `jwt_secret`.
-
-## 5. Icon
+## 4. Icon
 
 | Asset | Path | Purpose |
 | --- | --- | --- |
 | Source | `public/icon.svg` | Editable original |
-| Registration icon | `public/icon-512.png` | 512×512 — the `icon_url` target |
-| Web icon | `public/icon-192.png` | 192×192 |
-| Apple touch icon | `src/app/apple-icon.png` | 180×180 |
+| Registration icon | `public/icon-512.png` | 512x512 |
+| Web icon | `public/icon-192.png` | 192x192 |
+| Apple touch icon | `src/app/apple-icon.png` | 180x180 |
 | Favicon | `src/app/icon.svg` | Next.js file convention |
-| Social preview | `src/app/opengraph-image.png` | 1200×630 |
+| Social preview | `src/app/opengraph-image.png` | 1200x630 |
 
-Regenerate the raster assets after editing the SVG:
+Regenerate the rasters after editing the SVG:
 
 ```bash
 npm run assets:generate
 ```
 
-The mark is a laboratory flask containing three ascending bars — financial
+The mark is a laboratory flask containing three ascending bars - financial
 experiments. Deliberately not a bank mark, not a candlestick or ticker, and not a
 bare dollar sign: the subject is the method, not currency.
 
-## 6. Pre-registration checklist
+## 5. To add later
 
-Everything here is verified before registration is attempted:
+**A localhost redirect URI**, if you want to test the real OAuth flow locally:
+`http://localhost:3000/auth/callback`. Until then, `/api/dev/launch` covers local
+development and the end-to-end suite.
 
-- [x] Production build succeeds with `ENABLE_DEV_LAUNCH=false`
-- [x] `/launch` exists and refuses an invalid token safely
-- [x] The development launcher returns 404 in production
-- [x] Description is over 100 characters and claims nothing untrue
-- [x] Square PNG icon exists at 512×512
-- [x] No secret is committed, and none reaches the browser bundle
-- [ ] Production domain exists — **PENDING deployment**
-- [ ] Public icon URL resolves — **PENDING deployment**
-- [x] Repository URL exists
+**More scopes**, only if the product genuinely gains a feature that needs them.
+Changing `REQUESTED_SCOPES` requires existing learners to re-authorise.

@@ -26,10 +26,11 @@ learning events.
 | 2B | Ludwitt integration: JWT launch, sessions, event client, metrics | Complete |
 | 2C | Learning engine: labs, deterministic maths, attempts, progress | Complete |
 | 3 | Public and learner UI, Finance Brain, heartbeat, accessibility | Complete |
-| 4 | Launch readiness: icon, metadata, docs, reviews | **Complete** |
+| 4 | Launch readiness: icon, metadata, docs, reviews | Complete |
+| 5 | Ludwitt OAuth sign-in, deployment | **Complete** |
 
-**Not registered with Ludwitt/Hult. Not deployed.** Registration metadata is prepared
-in [docs/REGISTRATION.md](docs/REGISTRATION.md); the production steps are in
+**Registered and deployed.** Client id `le_341a97f778fba1030b0466`; learners sign
+in with Ludwitt. See [docs/REGISTRATION.md](docs/REGISTRATION.md) and
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
@@ -238,9 +239,12 @@ Full annotated reference: [`.env.example`](.env.example).
 | `DIRECT_DATABASE_URL` | production | Unpooled connection, used only by Prisma migrations. |
 | `TEST_DATABASE_URL` | local tests | Test database, kept separate from `DATABASE_URL`. |
 | `LUDWITT_ENV` | yes | Exactly `sandbox` or `production`. Fails closed on anything else. |
-| `LUDWITT_APP_ID` | yes | App UUID issued at registration. |
-| `LUDWITT_API_KEY` | yes | Developer API key. **Server-only.** |
-| `LUDWITT_JWT_SECRET` | yes | HS256 secret for launch tokens. **Server-only.** |
+| `LUDWITT_CLIENT_ID` | yes | OAuth client id. Falls back to `LUDWITT_APP_ID`. |
+| `LUDWITT_CLIENT_SECRET` | yes | OAuth client secret. **Server-only.** Falls back to `LUDWITT_JWT_SECRET`. |
+| `LUDWITT_OAUTH_BASE` | no | Defaults to `https://pitchrise.ludwitt.com`. |
+| `LUDWITT_APP_ID` | yes | Legacy name for the client id. |
+| `LUDWITT_API_KEY` | yes | Legacy events key. **Server-only.** |
+| `LUDWITT_JWT_SECRET` | yes | Legacy launch secret. **Server-only.** |
 | `LUDWITT_SANDBOX_API_BASE` | no | Defaults to `https://sandbox.api.ludwitt.hult/v1`. |
 | `LUDWITT_PRODUCTION_API_BASE` | no | Defaults to `https://api.ludwitt.hult/v1`. |
 | `LUDWITT_LAUNCHER_URL` | no | Optional https link back to the platform. |
@@ -249,9 +253,9 @@ Full annotated reference: [`.env.example`](.env.example).
 
 **No secret is ever prefixed `NEXT_PUBLIC_`.** `.env` is gitignored.
 
-> The documented `.hult` API hostnames do not currently resolve in public DNS, so both
-> base URLs are environment-configurable. No code change is needed if the programme
-> supplies different hosts.
+> The `.hult` hostnames in the legacy events configuration do not resolve; the
+> real platform is `pitchrise.ludwitt.com`. Both base URLs stay
+> environment-configurable.
 
 ---
 
@@ -289,9 +293,16 @@ expiry, every required claim, UUID shape for `sub` and `app_id`, and an exact
 `app_id` match against `LUDWITT_APP_ID`. A failure shows one message — *"Launch
 FinLearnersLab from Ludwitt/Hult."* — and never says which check failed.
 
-### Events
+### Events — not supported by this platform
 
-Only the four supported names are ever sent:
+The published platform surface is OAuth, credits, and a hosted data API. **There
+is no learning-events endpoint**, so the code below targets endpoints that do not
+exist and always fails — harmlessly, since the domain write commits first and no
+learner work depends on delivery. It is retained only until the Week 4
+requirement is settled; see
+[docs/LUDWITT-INTEGRATION.md](docs/LUDWITT-INTEGRATION.md) §7.
+
+The four names it would send:
 
 | When | Event | Metadata |
 | --- | --- | --- |
@@ -301,8 +312,7 @@ Only the four supported names are ever sent:
 | Every 60s while genuinely active | `session_heartbeat` | `{}` |
 
 `lesson_started` is sent at most once per session per lab, and `lesson_completed`
-exactly once. Every attempt is recorded in `LudwittEventRecord` with its HTTP status —
-that table is the integration evidence.
+exactly once. Every attempt is recorded in `LudwittEventRecord` with its outcome.
 
 FinLearnersLab's richer internal analytics (`lab_opened`, `concept_opened`,
 `relationship_viewed`, and six more) stay in `InternalActivity` and are **never** sent
@@ -310,21 +320,20 @@ to the platform.
 
 ### Metrics
 
-```
-GET /apps/{app_id}/metrics[?as_of=<ISO-8601>]
-```
-
-**Ludwitt/Hult is the authoritative source for official cohort metrics.** FinLearnersLab does
-not count `unique_users` or `qualified_users` locally; the server-only client exists
-so the required snapshot comes from the platform itself.
+A server-only client exists for `GET /apps/{app_id}/metrics`, on the same basis as
+the events client: the platform publishes no such endpoint. FinLearnersLab has
+never counted cohort metrics locally and does not start now.
 
 ### Routes
 
 | Route | Purpose |
 | --- | --- |
 | `GET /` | Public homepage |
-| `GET /launch?token={JWT}` | Platform launch endpoint |
-| `GET /launch/error` | Learner-safe launch message. `noindex`. |
+| `GET /auth/signin` | Starts Ludwitt sign-in: mints state + PKCE, redirects to consent |
+| `GET /auth/callback` | Completes sign-in: verifies state, exchanges the code, creates a session |
+| `POST /auth/signout` | Revokes upstream, forgets tokens, ends the session |
+| `GET /launch?token={JWT}` | Legacy launch endpoint. This platform never calls it. |
+| `GET /launch/error` | Sign-in prompt for anyone without a session. `noindex`. |
 | `GET /labs` | Dashboard and personal progress |
 | `GET /labs/[slug]` | A lab. Opening it sends `lesson_started`. |
 | `GET /finance-brain` | The concept map |
@@ -339,6 +348,12 @@ so the required snapshot comes from the platform itself.
 
 ## Security
 
+- **OAuth state is signed, not merely httpOnly.** `httpOnly` stops a script
+  reading a cookie; it does not stop an attacker setting one, and a planted
+  `state` is exactly the CSRF that `state` exists to prevent.
+- **PKCE with S256.** The verifier never leaves the server.
+- **The code exchange is server-to-server**, so `client_secret` never reaches a
+  browser.
 - **JWT verified server-side** with an explicit HS256 allowlist — `alg: none` and
   algorithm substitution are rejected structurally by `jose`, not by convention.
 - **The API key is server-only.** `import "server-only"` makes a client-component

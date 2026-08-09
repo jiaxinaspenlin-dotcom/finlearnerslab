@@ -1,315 +1,187 @@
-# FinLearnersLab — Ludwitt/Hult integration
+# FinLearnersLab — Ludwitt integration
 
-Status: **implemented (Stage 2B).** Not registered, not deployed.
-
-This document is the specification for FinLearnersLab's integration with the Ludwitt/Hult
-learning platform. Everything below is implemented and covered by automated tests
-except app registration itself, which awaits explicit approval.
+Status: **OAuth sign-in implemented and deployed.** The app is registered; the
+client id is `le_341a97f778fba1030b0466`.
 
 ---
 
-## 1. Environments
+## 1. What the platform actually is
 
-| | Development | Production |
+This document was originally written against a specification describing a JWT
+launch and a learning-events API. **The real platform is different**, and the
+difference is worth stating plainly because it changed what could be built.
+
+Ludwitt is an OAuth provider with a credits ledger and a hosted data store. Its
+entire published surface — from `.ludwitt/openapi.yaml`, fetched from the
+platform itself — is:
+
+```
+/api/oauth/authorize   /api/oauth/token   /api/oauth/userinfo   /api/oauth/revoke
+/api/v1/credits/balance    /api/v1/ai/messages
+/api/v1/data/{collection}/{docId}    /api/v1/data/{collection}    /api/v1/data/_meta/usage
+```
+
+There is **no learning-events API**. No `lesson_started`, `quiz_submitted`,
+`lesson_completed`, or `session_heartbeat`; no `/apps/{app_id}/events`; no
+`/apps/{app_id}/metrics`. The developer documentation is vendored in
+[`.ludwitt/`](../.ludwitt/) so this can be checked without re-fetching.
+
+The practical consequence: **learners reach FinLearnersLab by signing in with
+OAuth**, not by being launched with a token.
+
+## 2. Credentials and configuration
+
+| Value | Where it lives | Notes |
 | --- | --- | --- |
-| `LUDWITT_ENV` | `sandbox` | `production` |
-| API base | `https://sandbox.api.ludwitt.hult/v1` | `https://api.ludwitt.hult/v1` |
-| Credentials | sandbox `app_id` / `api_key` / `jwt_secret` | production set |
-| Visible label | **"Ludwitt Sandbox"** shown in the UI | none |
-| `ENABLE_DEV_LAUNCH` | may be `true` | forced `false`; startup fails otherwise |
+| Client ID | `LUDWITT_CLIENT_ID` | `le_341a97f778fba1030b0466`. Not secret — it appears in every authorize URL. |
+| Client secret | `LUDWITT_CLIENT_SECRET` | Server-only. Never in git, never in a log, never in the browser. |
+| OAuth base | `LUDWITT_OAUTH_BASE` | Defaults to `https://pitchrise.ludwitt.com`. |
+| Redirect URI | derived | `${NEXT_PUBLIC_APP_URL}/auth/callback` |
 
-**`LUDWITT_ENV` is the only input to this decision.** `NODE_ENV` is never consulted.
-Any value other than exactly `sandbox` or `production` — including empty — fails
-startup. There is no default and no fallback.
+Both credential variables **fall back** to the older names — `LUDWITT_APP_ID` and
+`LUDWITT_JWT_SECRET` — so a deployment configured before OAuth existed keeps
+working without re-configuration. Prefer the new names for anything fresh.
 
-Both base URLs are environment-configurable. The documented `.hult` hostnames do not
-currently resolve in public DNS, so a corrected host can be supplied without a code
-change. Automated tests never contact either.
+**The redirect URI is built from `NEXT_PUBLIC_APP_URL`, not from the incoming
+request.** Ludwitt requires an exact match against a registered value and
+hard-fails a mismatch rather than redirecting, so deriving it from the request
+host would silently break on any preview deployment.
 
-## 2. Authentication
+Registered redirect URI: `https://finlearnerslab.vercel.app/auth/callback`.
+Local sign-in will not work until `http://localhost:3000/auth/callback` is also
+registered; use the development launcher instead.
 
-| Direction | Mechanism |
+## 3. Scopes
+
+FinLearnersLab requests **`profile` only.**
+
+`credits:read` and `credits:spend` are available and the app is registered for
+them, but every figure a learner sees is computed by pure, tested functions —
+no AI call is ever made. Asking a learner to grant spending permission the
+application cannot use would be requesting power for nothing. `REQUESTED_SCOPES`
+in [`src/lib/ludwitt/oauth.ts`](../src/lib/ludwitt/oauth.ts) is one line to change
+if that stops being true; existing learners would need to re-authorise.
+
+## 4. The sign-in flow
+
+```
+Sign in with Ludwitt
+   -> GET /auth/signin          mint state + PKCE verifier, seal into a cookie
+   -> Ludwitt consent screen
+   -> GET /auth/callback?code&state
+        verify state (constant time)
+        exchange code server-to-server        <- client_secret never leaves here
+        GET /api/oauth/userinfo
+        resolve learner by `sub`, create or resume a learning session
+   -> /labs
+```
+
+### What each step protects
+
+**`/auth/signin`** mints a 32-byte `state` and a PKCE verifier, and seals them
+into a cookie as `state.verifier.expiry.hmac`, signed with the client secret,
+`httpOnly`, `SameSite=Lax`, path-scoped to `/auth`, ten-minute lifetime.
+
+The signature is the part that matters. `httpOnly` stops a script *reading* a
+cookie; it does not stop a network attacker or a sibling subdomain *setting* one.
+An attacker-planted `state` that the server then accepted would be exactly the
+CSRF that the `state` parameter exists to prevent. There is a test that forges
+one and is refused.
+
+Only the S256 challenge is sent — `code_challenge = base64url(sha256(verifier))`.
+The verifier never leaves the server.
+
+**`/auth/callback`** compares the returned state with the sealed one in constant
+time, exchanges the code over a server-to-server POST, and reads identity from
+`/api/oauth/userinfo` rather than from anything the browser supplied. Every
+failure — denied consent, missing cookie, forged state, failed exchange, failed
+userinfo — lands on the same neutral page with a reason code logged and nothing
+shown. The authorization code is never logged.
+
+**Learner identity is keyed on `sub`**, never on email. Email can change on the
+platform side; treating it as a key would silently fork a learner's history.
+
+## 5. Identifier format
+
+The platform issues prefixed opaque identifiers — `le_341a97f778fba1030b0466` —
+not UUIDs. FinLearnersLab validates them as 8-128 characters of letters, digits,
+underscore, and hyphen: a superset of the UUID alphabet, so a UUID stays valid.
+
+The constraint is kept rather than dropped because these values are interpolated
+into URLs; a free-form string is how a path separator ends up somewhere it should
+not. See [`src/lib/ludwitt/identifiers.ts`](../src/lib/ludwitt/identifiers.ts).
+
+FinLearnersLab's **own** identifiers — the learning-session id in particular —
+are still UUIDs and still validated as such.
+
+## 6. Tokens
+
+Stored in `LudwittOAuthToken`, a table of its own so credential material is
+isolated from the identity rows read on every request, and so signing out is a
+single delete. Never returned to the browser; the session cookie stays opaque and
+carries no credential.
+
+**The refresh token is single-use.** Every refresh returns a new one, and
+replaying a spent token causes Ludwitt to revoke every token for that (user, app)
+pair - an RFC 6749 section 4.1.2 theft mitigation. Anything that refreshes must
+persist the new pair.
+
+Sign-out revokes upstream (RFC 7009), forgets the tokens locally, and revokes the
+FinLearnersLab session so the cookie cannot be replayed. Learner work is
+untouched - signing back in resumes exactly where they left off.
+
+### Development launcher
+
+`/api/dev/launch` still mints a synthetic session for local work, and still
+**404s in production**. It exists because local OAuth needs a registered
+localhost redirect URI, and because the end-to-end suite must not depend on an
+external identity provider.
+
+## 7. The events client, and why it is still here
+
+`src/lib/ludwitt/client.ts`, `transport.ts`, `metrics.ts`, and the
+`lesson_started` / `quiz_submitted` / `lesson_completed` / `session_heartbeat`
+hooks target `/apps/{app_id}/events` and `/apps/{app_id}/metrics` - **endpoints
+this platform does not serve.** Every attempt fails and is recorded as `FAILED`
+in `LudwittEventRecord`.
+
+It is retained deliberately, for now:
+
+- It fails **harmlessly**. The domain write always commits first, so no attempt,
+  reflection, or progress is ever lost to a delivery failure. That is tested.
+- The Week 4 merge bar as originally written asks for event tracking. Until it is
+  confirmed that the requirement has been superseded, deleting the only evidence
+  that it was implemented would be premature.
+
+**It should not stay indefinitely.** Once the requirement is settled, either
+remove it, or repoint it at whatever the programme actually wants. Leaving dead
+code that pretends to integrate is worse than either.
+
+## 8. The shared security model
+
+From [`.ludwitt/security.md`](../.ludwitt/security.md) - Ludwitt enforces PKCE
+(S256 only), single-use auth codes and refresh tokens with revoke-on-replay,
+exact redirect-URI matching, and paid-credit-only spending.
+
+What FinLearnersLab must enforce, and does:
+
+| Obligation | How |
 | --- | --- |
-| FinLearnersLab → Ludwitt | `Authorization: Bearer {api_key}` |
-| Ludwitt → FinLearnersLab | Launch JWT, HS256, signed with the per-app `jwt_secret` |
+| `client_secret` stays server-side | `server-only` module; a client import is a build error, verified |
+| Access + refresh tokens treated as secrets | Isolated table, never serialised to the browser, never logged |
+| `state` generated and verified per request | 32 random bytes, HMAC-sealed cookie, constant-time comparison |
+| PKCE verifier bound to the browser session | Same sealed cookie, ten-minute life, `/auth` path |
+| Everything keyed on `sub` | The learner record, the session, and every query |
 
-Never exposed, logged, or persisted: `api_key`, `jwt_secret`, any `Authorization`
-header, any raw launch JWT. No secret is ever prefixed `NEXT_PUBLIC_`.
+## 9. Week 4 submission
 
-## 3. App registration
+Still outstanding, and **not invented**:
 
-**FinLearnersLab is not registered. Nothing will be registered without explicit approval.**
+- Production listing URL - pending the app appearing in the catalogue
+- Metrics snapshot - the platform exposes no metrics endpoint for this app tier
+- Integration evidence - see [REVIEW-EVIDENCE.md](REVIEW-EVIDENCE.md)
 
-```
-POST {api_base}/developer/apps
-```
-
-Required fields: `title`, `description`, `topic`, `launch_url`, `repo_url`, `icon_url`.
-The description must be at least 100 characters. Success is **HTTP 201** returning:
-
-```json
-{ "app_id": "uuid", "api_key": "secret", "jwt_secret": "secret" }
-```
-
-Prepared payload shape:
-
-```json
-{
-  "title": "FinLearnersLab",
-  "description": "…at least 100 characters…",
-  "topic": "Personal finance and financial literacy",
-  "icon_url": "https://YOUR-PRODUCTION-DOMAIN/icon-512.png",
-  "launch_url": "https://YOUR-PRODUCTION-DOMAIN/launch",
-  "repo_url": "https://github.com/OWNER/REPO"
-}
-```
-
-The final wording, icon URL, launch URL, and repository URL are produced in Stage 4.
-
-### Where the returned credentials go
-
-Once issued, they are entered **directly** into a local `.env` and into Vercel's
-environment-variable settings — never pasted into chat, never committed.
-
-| Value | Local `.env` | Vercel |
-| --- | --- | --- |
-| `app_id` | `LUDWITT_APP_ID` | `LUDWITT_APP_ID` |
-| `api_key` | `LUDWITT_API_KEY` | `LUDWITT_API_KEY` (all environments) |
-| `jwt_secret` | `LUDWITT_JWT_SECRET` | `LUDWITT_JWT_SECRET` (all environments) |
-
-Sandbox credentials go in the local `.env` with `LUDWITT_ENV=sandbox`; production
-credentials go in Vercel with `LUDWITT_ENV=production`.
-
-## 4. Launch flow
-
-```
-Learner clicks FinLearnersLab in the Ludwitt/Hult launcher
-   → https://YOUR-PRODUCTION-DOMAIN/launch?token={JWT}
-   → FinLearnersLab validates the JWT server-side
-   → FinLearnersLab extracts user_id, email, app_id
-   → FinLearnersLab creates or resumes the learning session
-   → FinLearnersLab begins sending learning events
-```
-
-Expected payload:
-
-```json
-{
-  "sub": "user-uuid",
-  "email": "user@example.com",
-  "app_id": "app-uuid",
-  "iat": 1234567890,
-  "exp": 1234571490
-}
-```
-
-### Validation — all of it, server-side
-
-1. A token is required.
-2. The HS256 signature is verified.
-3. Unsupported algorithms are rejected via an explicit allowlist — `none` and
-   RS256-substitution never reach signature checking.
-4. Expiry is verified.
-5–9. `sub`, `email`, `app_id`, `iat`, and `exp` are each required.
-10. `sub` must be a well-formed platform identifier.
-11. `app_id` must be a well-formed platform identifier.
-12. `app_id` must exactly equal `LUDWITT_APP_ID`.
-13. Malformed tokens are rejected.
-14. Tokens signed with the wrong secret are rejected.
-15. The raw token is never logged.
-16. The token is never exposed to client-side code after validation.
-
-Decoding without verifying is not validation and is not done anywhere.
-
-`jose` is used rather than `jsonwebtoken` specifically because it requires an explicit
-`algorithms` allowlist, which makes rules 3 and 14 structural rather than conventional.
-
-**Identifier format.** The spec described `app_id` and `sub` as UUIDs; the platform
-actually issues prefixed opaque identifiers such as `le_341a97f778fba1030b0466`.
-FinLearnersLab therefore validates them as 8–128 characters of letters, digits,
-underscore, and hyphen — a superset of the UUID alphabet, so a UUID remains valid.
-The constraint is deliberately kept rather than dropped: these identifiers are
-interpolated into `/apps/{app_id}/events`, so path and query characters must not
-survive. Its own `session_id` really is a UUID and is still validated as one.
-
-Implemented in [`src/lib/ludwitt/jwt.ts`](../src/lib/ludwitt/jwt.ts); the matrix is
-covered by [`tests/unit/launch-jwt.test.ts`](../tests/unit/launch-jwt.test.ts).
-
-One behaviour worth recording because it is easy to assume wrongly: **`jose` does not
-error on a missing `exp` or `iat`** — it validates `exp` only when the claim is
-present. Every required claim is therefore checked explicitly. This was verified
-against the library, not recalled.
-
-### After a successful launch
-
-- Resolve or create the internal learner, identified by **`sub`** — never by email.
-- Create (or resume, per the 30-minute window) a learning session UUID.
-- Store the Ludwitt user UUID, the Ludwitt app ID, the launch timestamp, and the last
-  activity timestamp.
-- Establish a secure FinLearnersLab session (opaque token, httpOnly cookie, only its SHA-256
-  hash stored).
-- Redirect the learner into the application.
-
-The raw launch JWT is **not** stored. The learner's email is not exposed publicly and
-is not used for marketing.
-
-**Session tokens rotate on resume.** Only the SHA-256 hash of the cookie value is
-stored, so the previous token cannot be recovered and re-issued; a resumed session gets
-a fresh cookie while keeping the same session UUID (which is what keeps events
-correlated). Within one browser this is invisible. Across independent contexts — the
-same learner on a phone and a laptop inside the 30-minute window — the earlier device's
-cookie stops working and that device must relaunch. See the known limitations in the
-README.
-
-### When a launch fails
-
-The learner sees one clear message:
-
-> **Launch FinLearnersLab from Ludwitt/Hult.**
-
-If `LUDWITT_LAUNCHER_URL` is configured, a link back to the platform is included. No
-cryptographic detail, claim detail, or internal error text is ever shown. Internally,
-failures are recorded as a **reason code only** — `MISSING_TOKEN`, `MALFORMED`,
-`BAD_SIGNATURE`, `EXPIRED`, `MISSING_CLAIM`, `INVALID_UUID`, `APP_ID_MISMATCH` — with
-the token itself never included.
-
-## 5. Learning Events API
-
-```
-POST {api_base}/apps/{app_id}/events
-Authorization: Bearer {api_key}
-Content-Type: application/json
-```
-
-```json
-{
-  "event": "lesson_started | lesson_completed | quiz_submitted | session_heartbeat",
-  "user_id": "uuid",
-  "session_id": "uuid",
-  "metadata": {}
-}
-```
-
-`event`, `user_id`, and `session_id` are required; `metadata` is optional. Success is
-**HTTP 202**.
-
-**Only these four event names exist.** FinLearnersLab does not invent custom names.
-
-### FinLearnersLab's event mapping
-
-| When | Event | Metadata |
-| --- | --- | --- |
-| A learner opens a lab | `lesson_started` | `{ lab_id }` |
-| A learner submits the main scenario | `quiz_submitted` | `{ lab_id, scenario_id, attempt }` |
-| A learner completes the lab | `lesson_completed` | `{ lab_id }` |
-| Every 60s while genuinely active | `session_heartbeat` | `{}` |
-
-`user_id` is always the JWT `sub`. `session_id` is always the current FinLearnersLab learning
-session UUID. Both are resolved server-side from the session cookie.
-
-### Heartbeat discipline
-
-Heartbeats fire every 60 seconds while a session is genuinely active, and **stop** on:
-session end, lab completion, logout, an invalid launch, loss of authentication, and a
-hidden or stale background tab. An absolute cap prevents an abandoned tab beating
-indefinitely.
-
-### The qualifying event
-
-The merge bar requires at least one **non-heartbeat** event to land per learning
-session. FinLearnersLab's reliable qualifying event is **`quiz_submitted`**, because no lab can
-be completed without at least one required scenario submission — a rule enforced on the
-server, not in the UI.
-
-## 6. The client
-
-Implemented in [`src/lib/ludwitt/client.ts`](../src/lib/ludwitt/client.ts) (persistence)
-over [`transport.ts`](../src/lib/ludwitt/transport.ts) (HTTP). They are separate so the
-retry, timeout, and status rules can be tested without a database.
-
-One server-only module:
-
-```ts
-sendLudwittEvent({ event, userId, sessionId, metadata })
-```
-
-- `import "server-only"` — importing it from a client component is a build error.
-- Reads the API key and app ID from the validated environment.
-- Selects the base URL from `LUDWITT_ENV`.
-- Validates the event name against the four-value enum and both IDs as UUIDs.
-- Sets the `Authorization: Bearer` header server-side.
-- Treats **202 and only 202** as delivered.
-- 5-second timeout. At most 2 retries, on network errors and 5xx only — never on 4xx.
-- Catches network failures; a platform outage never breaks the learner's flow.
-- Records the outcome in `LudwittEventRecord`.
-- Never logs the API key, the `Authorization` header, the JWT secret, or a raw JWT.
-
-`import "server-only"` is not a convention here — it was verified: importing the client
-from a Client Component fails `next build` with a non-zero exit code.
-
-Browser code never calls Ludwitt. The correct path is always:
-
-```
-browser interaction → FinLearnersLab route handler → validate FinLearnersLab session
-   → persist learner activity → FinLearnersLab server sends the Ludwitt event
-```
-
-## 7. Event delivery records
-
-`LudwittEventRecord` is the integration evidence:
-
-`id`, `learningSessionId`, `eventType`, `metadata`, `deliveryStatus`
-(`PENDING` / `DELIVERED` / `FAILED`), `attemptCount`, `lastHttpStatus`, `createdAt`,
-`deliveredAt`.
-
-It never stores an API key, a JWT secret, an `Authorization` header, or a raw launch
-JWT. `metadata` holds only what was sent: `lab_id`, `scenario_id`, `attempt`.
-
-## 8. Metrics API
-
-```
-GET {api_base}/apps/{app_id}/metrics[?as_of=<ISO-8601>]
-Authorization: Bearer {api_key}
-```
-
-```json
-{ "unique_users": 0, "qualified_users": 0 }
-```
-
-Both values are validated as integers; a malformed response is rejected safely rather
-than displayed. `as_of` is URL-encoded.
-
-**Ludwitt/Hult is the authoritative source for official cohort metrics.** FinLearnersLab does
-not compute them locally. The client is server-only and exists so the required snapshot
-evidence can be captured later.
-
-## 9. Development launcher
-
-Development must be possible before registration exists, so a **development-only**
-route can mint a valid synthetic HS256 launch JWT.
-
-It is available only when **both** hold:
-
-- `NODE_ENV !== "production"`, **and**
-- `ENABLE_DEV_LAUNCH === "true"`
-
-In production the route fails closed, and the application refuses to start at all if
-`ENABLE_DEV_LAUNCH` is `true` while `NODE_ENV` is `production`. It uses synthetic UUIDs
-and reserved `@example.com` test addresses. Tests assert it cannot work in production.
-
-This is a development affordance, **not** a production backdoor.
-
-## 10. Week 4 submission
-
-The following do not exist yet and will not be invented:
-
-- Ludwitt/Hult app ID
-- Production listing URL
-- Promotion channels used
-- Metrics API snapshot date
-- Integration evidence
-
-The cohort PR must carry exactly these headings, unrenamed:
+The required PR headings remain, unrenamed:
 
 ```
 ## Ludwitt/Hult app ID
@@ -319,5 +191,6 @@ The cohort PR must carry exactly these headings, unrenamed:
 ## Integration evidence (launch flow + events firing)
 ```
 
-No cohort submission PR is opened until the app is registered, the production listing
-exists, and that step is explicitly approved.
+**Worth raising with the cohort:** the third heading asks for events firing, and
+this platform has no events API. The honest evidence is the OAuth sign-in flow
+and a learner completing a lab.

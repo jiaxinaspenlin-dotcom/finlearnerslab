@@ -1,116 +1,129 @@
 # FinLearnersLab — Integration evidence
 
-A checklist for the Week 4 screen recording, which has to show one continuous
-journey: a real Ludwitt launch producing a real learning session and real events.
+A checklist for the Week 4 screen recording: one continuous journey showing a
+real Ludwitt account signing in and completing a lab.
 
-**Nothing here has been recorded yet** — the recording is only possible once
-FinLearnersLab is registered and deployed.
+**Nothing has been recorded yet.**
 
 ---
 
+## Read this first
+
+The submission heading asks for "launch flow + events firing". This platform has
+**no learning-events API** - see [LUDWITT-INTEGRATION.md](LUDWITT-INTEGRATION.md)
+section 1. There are no events to show firing, because none exist to fire.
+
+The honest evidence is:
+
+1. OAuth sign-in with a real Ludwitt account
+2. A learning session created and keyed to that account
+3. A learner completing a lab, with progress persisted
+
+**Raise the mismatch with the cohort before recording.** Recording something that
+looks like event delivery when the platform has no such API would be misleading,
+and a reviewer who checks the docs will notice.
+
 ## Before you record
 
-- [ ] FinLearnersLab is deployed and reachable over HTTPS
+- [ ] Deployed and reachable over HTTPS
 - [ ] `LUDWITT_ENV=production` and `ENABLE_DEV_LAUNCH=false` in Vercel
-- [ ] The app appears in the Ludwitt/Hult catalogue
-- [ ] You are signed in to Ludwitt/Hult as a learner, not as the developer
-- [ ] Migrations applied and content seeded against the production database
-- [ ] **Close anything showing a secret**: your `.env`, Vercel's environment
-      settings, the terminal you registered from, and any password manager
-- [ ] Browser devtools **closed** — the Network tab shows `Authorization` headers
-      and the launch token in the request URL
+- [ ] Migrations applied and content seeded against Neon
+- [ ] Signed in to Ludwitt as a **learner test account**, not the developer account
+- [ ] **Close anything showing a secret**: `.env`, Vercel settings, the terminal
+      you registered from, any password manager
+- [ ] Browser devtools **closed** - the Network tab shows the `Authorization`
+      header on the token exchange and the `code` in the callback URL
 
 ## Must never appear on screen
 
 | Do not show | Why |
 | --- | --- |
-| The raw launch JWT | It is a bearer credential until it expires |
-| `LUDWITT_API_KEY` | It authenticates every event FinLearnersLab sends |
-| `LUDWITT_JWT_SECRET` | It would let anyone forge a launch |
-| Any `Authorization` header | Contains the API key |
-| A learner's email | Personal data; it is on `/labs`, so use a test account |
-| `.env`, Vercel settings, or a terminal with credentials | Same reasons |
+| `LUDWITT_CLIENT_SECRET` | Anyone with it can impersonate the app and obtain tokens for any learner who authorises |
+| An access or refresh token | Session-grade credentials, good for an hour and thirty days respectively |
+| The `?code=` in the callback URL | A one-time authorization code |
+| Any `Authorization` header | Contains a bearer token |
+| A learner's email | Personal data; it is shown on `/labs`, so use a test account |
+| `.env`, Vercel settings, a terminal with credentials | Same reasons |
 
-The address bar shows `…/launch?token=…` for a moment during the redirect. It
-resolves to `/labs` immediately, so let it pass rather than pausing there — and if
-your recorder captures a still of it, trim that frame.
+The address bar shows `/auth/callback?code=…&state=…` for a moment during the
+redirect. It resolves to `/labs` immediately, so let it pass rather than pausing
+there - and trim that frame if your recorder captures a still of it.
 
 ---
 
 ## The recording
 
-### 1. The listing
-- [ ] Ludwitt/Hult catalogue showing **FinLearnersLab**, its icon, and its description
+### 1. Arrive signed out
+- [ ] Open the production URL
+- [ ] Show the homepage: the four labs, the learning loop, the disclaimer
+- [ ] Show **Sign in with Ludwitt to start learning**
 
-### 2. Launch
-- [ ] Click **Launch** from within Ludwitt/Hult
-- [ ] The browser lands on FinLearnersLab — do not type the URL by hand; the point is that
-      the platform launched it
+### 2. Sign in
+- [ ] Click it
+- [ ] Show Ludwitt's consent screen - it names the app and the `profile` scope
+- [ ] Approve
 
 ### 3. The session exists
-- [ ] `/labs` renders with the learner's own progress
-- [ ] **No "Ludwitt Sandbox" badge** — its absence is the proof this is production
+- [ ] You land on `/labs` with your own progress: 0 of 4 labs
+- [ ] Your Ludwitt account is shown as signed in
+- [ ] **No "Ludwitt Sandbox" badge** - its absence is the proof this is production
 
-### 4. Open a lab → `lesson_started`
-- [ ] Open **Lab 01 — Build a Budget**
-- [ ] Objectives and concept visible
-
-### 5. Submit a decision → `quiz_submitted`
-- [ ] Fill the allocation; the running total updates
-- [ ] Press **Submit decision**
-
-### 6. Feedback
-- [ ] Result summary, figures, and the allocation chart appear
+### 4. Complete a lab
+- [ ] Open **Lab 01 - Build a Budget**
+- [ ] Show the objectives and the concept section
+- [ ] Fill the allocation; the running total updates as you type
+- [ ] **Submit decision**
+- [ ] Show the result: summary, figures, the allocation chart
 - [ ] Scroll through **Why this matters**
 - [ ] Open **What this calculation assumes**
+- [ ] Change one number and submit again - show the attempt count rising, and
+      that retrying costs nothing
+- [ ] Write and save a reflection; show the line saying it is private
+- [ ] **Mark this lab complete**
 
-### 7. Reflection
-- [ ] Type a short reflection and save it
-- [ ] "Reflection saved" appears
-- [ ] Show the line stating it is private and never sent to Ludwitt/Hult
+### 5. Progress persisted
+- [ ] Return to `/labs`: 1 of 4 complete
+- [ ] Open **Progress** - the personal record, with no ranking or comparison
+- [ ] Optionally **Finance Brain**, showing concepts now marked *Practised*
 
-### 8. Complete → `lesson_completed`
-- [ ] Press **Mark this lab complete**
-- [ ] "Lab complete" appears with the summary
-- [ ] Return to `/labs` and show progress updated to 1 of 4
+### 6. Persistence across a session (optional but convincing)
+- [ ] Sign out
+- [ ] Sign in again
+- [ ] Show the completed lab still complete - progress is keyed to the Ludwitt
+      account, not the browser
 
-### 9. Event evidence
-Show that the three events were delivered. Any one of these is enough:
+### 7. Database evidence (optional)
 
-- [ ] The Ludwitt developer dashboard, if it lists received events, **or**
-- [ ] A `LudwittEventRecord` query (below), **or**
-- [ ] Ludwitt's metrics endpoint reflecting the activity
+If you want to show the data behind it:
 
 ```sql
--- Delivery evidence. Contains no credentials — the table stores only the event
--- type, the metadata sent, and the outcome.
-SELECT "eventType", "deliveryStatus", "lastHttpStatus", "attemptCount", "createdAt"
-FROM ludwitt_event_records
-ORDER BY "createdAt" DESC
-LIMIT 20;
+-- Learners and sessions. No credentials are stored in either table.
+SELECT li."ludwittUserId", ls."launchedAt", ls."lastActiveAt"
+FROM ludwitt_identities li
+JOIN learning_sessions ls ON ls."userId" = li."userId"
+ORDER BY ls."launchedAt" DESC
+LIMIT 10;
+
+-- Completion.
+SELECT l.slug, lp."startedAt", lp."completedAt"
+FROM lab_progress lp JOIN labs l ON l.id = lp."labId"
+ORDER BY lp."updatedAt" DESC
+LIMIT 10;
 ```
 
-Expect `lesson_started`, `quiz_submitted`, and `lesson_completed`, each
-`DELIVERED` with `lastHttpStatus = 202`, plus `session_heartbeat` rows if the
-session ran past a minute.
-
-### 10. Metrics snapshot (optional but useful)
-- [ ] `GET /apps/{app_id}/metrics` returning `unique_users` and `qualified_users`
-- [ ] **Redact or crop the `Authorization` header** if you use a terminal
-- [ ] Note the date and time — the submission asks for a snapshot date
+Do **not** show `ludwitt_oauth_tokens` - it contains live credentials.
 
 ---
 
 ## After recording
 
-- [ ] Watch it back at full size and confirm no credential is legible in any frame
-- [ ] Check thumbnails and the first frame — recorders often start early
-- [ ] Note the exact `lesson_started` / `quiz_submitted` / `lesson_completed`
-      timestamps, so the recording and the event log can be cross-checked
+- [ ] Watch it back at full size; confirm no credential is legible in any frame
+- [ ] Check the first frame and the thumbnail - recorders often start early
+- [ ] Note the timestamps, so the recording and the database agree
 
 ## Week 4 submission
 
-The cohort PR must carry exactly these headings, unrenamed:
+Required headings, unrenamed:
 
 ```
 ## Ludwitt/Hult app ID
@@ -120,4 +133,8 @@ The cohort PR must carry exactly these headings, unrenamed:
 ## Integration evidence (launch flow + events firing)
 ```
 
-Each value comes from a step above. None of them exists yet.
+| Heading | Value |
+| --- | --- |
+| App ID | `le_341a97f778fba1030b0466` |
+| Production listing URL | **PENDING** |
+| Integration evidence | The recording above, plus a note that the platform provides no events API |
