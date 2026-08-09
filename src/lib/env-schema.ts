@@ -89,6 +89,25 @@ function urlWithProtocol(protocols: readonly string[]) {
   });
 }
 
+/**
+ * Strips one matching pair of surrounding quotes.
+ *
+ * Applied ONLY to the closed-enum settings below. Pasting `.env` syntax into a
+ * hosting dashboard is a common slip — the field wants a raw value, so `"false"`
+ * arrives as seven characters — and for a field whose entire valid set is known,
+ * stripping quotes cannot destroy meaning. It is the same class of forgiveness as
+ * trimming whitespace.
+ *
+ * Deliberately NOT applied to secrets or URLs: a credential could legitimately
+ * begin and end with a quote, and silently corrupting one produces a confusing
+ * 401 later instead of a clear error now.
+ */
+function unquote(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  const match = /^(["'])(.*)\1$/s.exec(value);
+  return match ? match[2] : value;
+}
+
 /** Strict boolean: exactly "true" or "false". Absent means false. */
 const strictBoolean = z
   .enum(["true", "false"], {
@@ -142,7 +161,7 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
   const candidate = {
     NODE_ENV: optional(source["NODE_ENV"]),
     DATABASE_URL: optional(source["DATABASE_URL"]),
-    LUDWITT_ENV: optional(source["LUDWITT_ENV"]),
+    LUDWITT_ENV: unquote(optional(source["LUDWITT_ENV"])),
     LUDWITT_APP_ID: optional(source["LUDWITT_APP_ID"]),
     LUDWITT_API_KEY: optional(source["LUDWITT_API_KEY"]),
     LUDWITT_JWT_SECRET: optional(source["LUDWITT_JWT_SECRET"]),
@@ -150,7 +169,7 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
     LUDWITT_PRODUCTION_API_BASE: optional(source["LUDWITT_PRODUCTION_API_BASE"]),
     LUDWITT_LAUNCHER_URL: optional(source["LUDWITT_LAUNCHER_URL"]),
     NEXT_PUBLIC_APP_URL: optional(source["NEXT_PUBLIC_APP_URL"]),
-    ENABLE_DEV_LAUNCH: optional(source["ENABLE_DEV_LAUNCH"]),
+    ENABLE_DEV_LAUNCH: unquote(optional(source["ENABLE_DEV_LAUNCH"])),
   };
 
   const parsed = rawSchema.safeParse(candidate);

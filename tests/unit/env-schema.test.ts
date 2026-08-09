@@ -87,6 +87,15 @@ describe("parseServerEnv — Ludwitt environment selection", () => {
     },
   );
 
+  it.each([
+    ['double-quoted "production"', '"production"', "production"],
+    ["single-quoted 'sandbox'", "'sandbox'", "sandbox"],
+  ])("accepts %s, a pasted-.env artefact", (_label, given, expected) => {
+    expect(parseServerEnv(withEnv({ LUDWITT_ENV: given })).ludwitt.environment).toBe(
+      expected,
+    );
+  });
+
   it("trims surrounding whitespace rather than failing on it", () => {
     // `.env` files routinely carry stray spaces; that is an editing artefact,
     // not an intent signal. Trimming is deliberate — casing and spelling are not.
@@ -141,6 +150,37 @@ describe("parseServerEnv — development launcher", () => {
     );
     expect(env.enableDevLaunch).toBe(false);
     expect(env.isProduction).toBe(true);
+  });
+
+  it.each(['"false"', "'false'"])(
+    "accepts %s, a pasted-.env artefact",
+    (given) => {
+      // A hosting dashboard takes the raw value, so `.env` quoting arrives
+      // literally. For a field whose valid set is exactly {true,false}, stripping
+      // the quotes cannot destroy meaning.
+      expect(
+        parseServerEnv(withEnv({ ENABLE_DEV_LAUNCH: given })).enableDevLaunch,
+      ).toBe(false);
+    },
+  );
+
+  it('accepts "true" quoted, and still honours the production guard', () => {
+    expect(
+      parseServerEnv(withEnv({ ENABLE_DEV_LAUNCH: '"true"' })).enableDevLaunch,
+    ).toBe(true);
+
+    expect(() =>
+      parseServerEnv(
+        withEnv({ NODE_ENV: "production", ENABLE_DEV_LAUNCH: '"true"' }),
+      ),
+    ).toThrow(/ENABLE_DEV_LAUNCH must be "false" when NODE_ENV is "production"/);
+  });
+
+  it("does not unquote secrets, where a quote could be part of the value", () => {
+    // Only the closed-enum settings are unquoted. A credential is taken verbatim.
+    expect(
+      parseServerEnv(withEnv({ LUDWITT_API_KEY: '"quoted-key"' })).ludwitt.apiKey,
+    ).toBe('"quoted-key"');
   });
 
   it("defaults to disabled when unset", () => {
