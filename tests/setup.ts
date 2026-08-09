@@ -1,5 +1,7 @@
 import { beforeEach } from "vitest";
 
+import { TEST_DATABASE_URL } from "./support/test-database-url";
+
 /**
  * Baseline test environment.
  *
@@ -12,9 +14,7 @@ import { beforeEach } from "vitest";
  */
 export const TEST_ENV = {
   NODE_ENV: "test",
-  DATABASE_URL:
-    process.env["TEST_DATABASE_URL"] ??
-    "postgresql://postgres:postgres@localhost:5432/finlab_test?schema=public",
+  DATABASE_URL: TEST_DATABASE_URL,
   LUDWITT_ENV: "sandbox",
   LUDWITT_APP_ID: "11111111-1111-4111-8111-111111111111",
   LUDWITT_API_KEY: "test-api-key-not-a-real-credential",
@@ -34,6 +34,26 @@ function applyTestEnv(): void {
 
 applyTestEnv();
 
+/**
+ * Hard guard against real network traffic.
+ *
+ * CI must not depend on Ludwitt uptime, and a test that silently reached the
+ * real platform would be both flaky and wrong. Tests that exercise HTTP pass an
+ * explicit `fetchImpl` mock; anything that calls global `fetch` fails loudly here
+ * instead of opening a socket.
+ */
+const NETWORK_BLOCKED = () => {
+  throw new Error(
+    "Real network access is disabled in tests. Pass an explicit `fetchImpl` mock " +
+      "to the Ludwitt client instead of relying on global fetch.",
+  );
+};
+
+globalThis.fetch = NETWORK_BLOCKED as unknown as typeof fetch;
+
 // Restore the baseline between tests so a test that deliberately corrupts the
 // environment cannot contaminate the next one.
-beforeEach(applyTestEnv);
+beforeEach(() => {
+  applyTestEnv();
+  globalThis.fetch = NETWORK_BLOCKED as unknown as typeof fetch;
+});

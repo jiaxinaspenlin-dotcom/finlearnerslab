@@ -1,7 +1,7 @@
 # FinLab — Architecture
 
-Status: **Stage 2A (Foundation) complete.** Sections marked _Stage 2B/2C/3_ describe
-the agreed design for work not yet written.
+Status: **Stages 2A (Foundation) and 2B (Ludwitt integration) complete.** Sections
+marked _Stage 2C/3_ describe the agreed design for work not yet written.
 
 ---
 
@@ -12,7 +12,7 @@ Ludwitt/Hult launcher
    │  GET /launch?token={JWT}          (cross-site top-level navigation)
    ▼
 FinLab server
-   │  verify HS256 · check claims · match app_id      [Stage 2B]
+   │  verify HS256 · check claims · match app_id
    │  resolve User by JWT `sub` · create or resume LearningSession
    │  Set-Cookie: finlab_session  (opaque, httpOnly, SameSite=Lax)
    ▼
@@ -46,8 +46,10 @@ src/
     env.ts             server-only; validates the real process.env at load
     db.ts              server-only; Prisma client singleton
     disclaimer.ts      Required product copy, single source of truth
-    ludwitt/           [2B] jwt · client · events · metrics  (all server-only)
-    session/           [2B] cookie issue/verify, session resolution
+    http/origin.ts     Origin check for state-changing requests
+    ludwitt/           jwt · transport · client · metrics · types  (server-only)
+    session/           token generation/hashing, session lifecycle
+    dev/               server-only synthetic launcher (dev-only, fails closed)
     finance/           [2C] pure deterministic calculators
   content/labs/        [2C] Lab and scenario content, authored in typed TypeScript
   components/          [3]  UI
@@ -136,7 +138,7 @@ Non-negotiables encoded there:
 Surrounding whitespace is trimmed — that is an editing artefact of `.env` files. Casing
 and spelling are not forgiven.
 
-## 6. Ludwitt integration _(Stage 2B)_
+## 6. Ludwitt integration
 
 See [LUDWITT-INTEGRATION.md](LUDWITT-INTEGRATION.md) for the full contract. Structural
 points that belong here:
@@ -149,6 +151,11 @@ points that belong here:
   5-second timeout and at most 2 retries on network errors and 5xx only. A 4xx is a
   contract error and is never retried.
 - Every attempt writes a `LudwittEventRecord`. That table is the integration evidence.
+- Transport (HTTP, retries, timeouts) is separated from persistence (records), so the
+  status and retry rules are testable without a database.
+- Route handlers read the session cookie from the `NextRequest` rather than via
+  `next/headers`. That keeps each handler a plain function of its request — testable
+  directly, with no request-scope shim.
 
 ## 7. Financial calculation strategy _(Stage 2C)_
 

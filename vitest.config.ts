@@ -12,6 +12,12 @@ export default defineConfig({
     setupFiles: ["tests/setup.ts"],
     restoreMocks: true,
     unstubEnvs: true,
+
+    // Integration tests share one PostgreSQL database and truncate it between
+    // tests. Run files one at a time so a reset in one file cannot delete rows
+    // another file is mid-way through using. The whole suite takes a few
+    // seconds, so this costs nothing worth having.
+    fileParallelism: false,
   },
   resolve: {
     alias: {

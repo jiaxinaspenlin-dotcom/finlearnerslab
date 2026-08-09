@@ -21,8 +21,8 @@ Built in stages. **Stage 2A (Foundation) is complete.**
 | Stage | Scope | State |
 | --- | --- | --- |
 | 1 | Inspection and architecture plan | Complete |
-| 2A | Foundation: app, database, environment validation, tests, CI, docs | **Complete** |
-| 2B | Ludwitt integration: JWT launch, sessions, event client, metrics client | Not started |
+| 2A | Foundation: app, database, environment validation, tests, CI, docs | Complete |
+| 2B | Ludwitt integration: JWT launch, sessions, event client, metrics client | **Complete** |
 | 2C | Learning engine: labs, scenarios, attempts, reflections, financial maths | Not started |
 | 3 | Public and learner UI | Not started |
 | 4 | Launch readiness: icon, registration content, security review | Not started |
@@ -130,6 +130,24 @@ npm run db:migrate    # apply migrations (development)
 npm run db:seed       # upsert lab content
 ```
 
+### Test database
+
+Integration tests run against a **real** PostgreSQL database, because the behaviour
+they cover — session resume windows, revoked sessions, foreign keys, cascades — is
+database behaviour. Prepare it once:
+
+```bash
+createdb finlab_test
+DIRECT_DATABASE_URL="postgresql://YOUR_USER@localhost:5432/finlab_test?schema=public" \
+  npm run db:test:setup
+```
+
+The suite resolves its database from `TEST_DATABASE_URL`, then `DATABASE_URL`, then a
+local default naming your OS user. (Prisma, unlike `libpq`, will not infer a user from
+a connection string that omits one.)
+
+The Ludwitt platform is still never contacted — global `fetch` is disabled in tests.
+
 ### Run it
 
 ```bash
@@ -175,9 +193,27 @@ Full annotated reference: [`.env.example`](.env.example).
 
 ## Ludwitt/Hult integration
 
-_Implemented in Stage 2B. Full contract: [docs/LUDWITT-INTEGRATION.md](docs/LUDWITT-INTEGRATION.md)._
+_Full contract: [docs/LUDWITT-INTEGRATION.md](docs/LUDWITT-INTEGRATION.md)._
 
-Summary of the intended behaviour:
+### Routes
+
+| Route | Purpose |
+| --- | --- |
+| `GET /launch?token={JWT}` | The platform launch endpoint. Verifies, creates or resumes a session, sets the cookie, redirects. |
+| `GET /launch/error` | The learner-safe "Launch FinLab from Ludwitt/Hult." message. No diagnostic detail. |
+| `GET /labs` | Learner landing page. Requires a valid session. |
+| `POST /api/session/heartbeat` | Session heartbeat. Reads **no request body**. |
+| `GET /api/dev/launch` | Development-only synthetic launcher. **404 in production.** |
+
+### Trying it locally
+
+With `ENABLE_DEV_LAUNCH="true"` in `.env`, visit
+[http://localhost:3000/api/dev/launch](http://localhost:3000/api/dev/launch). It mints a
+synthetic token and redirects through the *real* `/launch` route, so the development
+path exercises exactly the same verification and session code a genuine launch does.
+Add `?learner=b` for a second synthetic learner.
+
+Summary of the behaviour:
 
 - **Launch** — the platform redirects to `/launch?token={JWT}`. FinLab verifies the
   token server-side (HS256 only, expiry, required claims, UUID shape, and an exact
@@ -240,6 +276,18 @@ FinLab minimises what it stores.
 
 ## Known limitations
 
+- **One active cookie per learning session.** Because only the SHA-256 hash of the
+  session token is stored, the previous token is unrecoverable, so resuming a session
+  necessarily issues a fresh cookie. Within one browser this is invisible — the new
+  cookie replaces the old one in the jar both tabs share. Across *independent* contexts
+  (a phone and a laptop launching the same lab within the 30-minute window) the earlier
+  device's cookie stops working and that learner must relaunch from Ludwitt. Supporting
+  concurrent devices on one session would need a separate `SessionToken` table; it is
+  not required for the Week 4 merge bar and has not been built.
+- The launch token remains in the browser's history entry for `/launch?token=…`. That
+  is inherent to the platform's launch design. FinLab limits the blast radius by sending
+  `Referrer-Policy: no-referrer` and `Cache-Control: no-store`, never logging or storing
+  the token, and relying on its short expiry.
 - FinLab's simulations are simplified teaching models. They do not account for tax,
   inflation, fees, credit-score effects, variable rates, or individual circumstances.
 - Debt payoff and compound-growth projections use stated, clearly labelled assumptions

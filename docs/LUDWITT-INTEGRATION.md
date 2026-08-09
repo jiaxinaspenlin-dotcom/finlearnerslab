@@ -1,10 +1,10 @@
 # FinLab — Ludwitt/Hult integration
 
-Status: **contract recorded, implementation lands in Stage 2B.**
+Status: **implemented (Stage 2B).** Not registered, not deployed.
 
-This document is the working specification for FinLab's integration with the
-Ludwitt/Hult learning platform. Where it describes behaviour, that behaviour is the
-target for Stage 2B unless marked as complete.
+This document is the specification for FinLab's integration with the Ludwitt/Hult
+learning platform. Everything below is implemented and covered by automated tests
+except app registration itself, which awaits explicit approval.
 
 ---
 
@@ -124,6 +124,14 @@ Decoding without verifying is not validation and is not done anywhere.
 `jose` is used rather than `jsonwebtoken` specifically because it requires an explicit
 `algorithms` allowlist, which makes rules 3 and 14 structural rather than conventional.
 
+Implemented in [`src/lib/ludwitt/jwt.ts`](../src/lib/ludwitt/jwt.ts); the matrix is
+covered by [`tests/unit/launch-jwt.test.ts`](../tests/unit/launch-jwt.test.ts).
+
+One behaviour worth recording because it is easy to assume wrongly: **`jose` does not
+error on a missing `exp` or `iat`** — it validates `exp` only when the claim is
+present. Every required claim is therefore checked explicitly. This was verified
+against the library, not recalled.
+
 ### After a successful launch
 
 - Resolve or create the internal learner, identified by **`sub`** — never by email.
@@ -136,6 +144,14 @@ Decoding without verifying is not validation and is not done anywhere.
 
 The raw launch JWT is **not** stored. The learner's email is not exposed publicly and
 is not used for marketing.
+
+**Session tokens rotate on resume.** Only the SHA-256 hash of the cookie value is
+stored, so the previous token cannot be recovered and re-issued; a resumed session gets
+a fresh cookie while keeping the same session UUID (which is what keeps events
+correlated). Within one browser this is invisible. Across independent contexts — the
+same learner on a phone and a laptop inside the 30-minute window — the earlier device's
+cookie stops working and that device must relaunch. See the known limitations in the
+README.
 
 ### When a launch fails
 
@@ -199,6 +215,10 @@ server, not in the UI.
 
 ## 6. The client
 
+Implemented in [`src/lib/ludwitt/client.ts`](../src/lib/ludwitt/client.ts) (persistence)
+over [`transport.ts`](../src/lib/ludwitt/transport.ts) (HTTP). They are separate so the
+retry, timeout, and status rules can be tested without a database.
+
 One server-only module:
 
 ```ts
@@ -215,6 +235,9 @@ sendLudwittEvent({ event, userId, sessionId, metadata })
 - Catches network failures; a platform outage never breaks the learner's flow.
 - Records the outcome in `LudwittEventRecord`.
 - Never logs the API key, the `Authorization` header, the JWT secret, or a raw JWT.
+
+`import "server-only"` is not a convention here — it was verified: importing the client
+from a Client Component fails `next build` with a non-zero exit code.
 
 Browser code never calls Ludwitt. The correct path is always:
 
