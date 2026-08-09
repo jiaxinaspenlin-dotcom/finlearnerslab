@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* ===========================================================================
+   FinLab design tokens
+   ---------------------------------------------------------------------------
+   Visual direction: a modern financial laboratory — clean editorial surfaces,
+   an analytical workbench feel, restrained motion. Explicitly NOT a bank
+   dashboard, not a trading terminal, not a crypto aesthetic.
+
+   Every token is defined on bare `:root` first, so no colour has its only
+   definition inside a media query. Dark values override the same names.
+
+   Contrast: ink/background pairs are chosen to clear WCAG AA (4.5:1 for body
+   text, 3:1 for large text and UI boundaries). Status colours are always paired
+   with a label or icon — colour alone never carries meaning.
+   =========================================================================== */
+
+:root {
+  /* Surfaces — warm paper rather than clinical white. */
+  --finlab-bg: #fbfaf7;
+  --finlab-surface: #ffffff;
+  --finlab-surface-sunken: #f3f1ec;
+  --finlab-border: #ddd8ce;
+  --finlab-border-strong: #8f8778;
+
+  /* Text — near-black ink with a warm cast.
+     `ink-subtle` clears 4.5:1 against the SUNKEN surface, not merely against the
+     page background, because that is the hardest pairing it appears on. */
+  --finlab-ink: #16191c;
+  --finlab-ink-muted: #565d66;
+  --finlab-ink-subtle: #656c75;
+
+  /* Accent — measured teal. Reads as "instrument", not "money". */
+  --finlab-accent: #0d6a6a;
+  --finlab-accent-hover: #0a5555;
+  --finlab-accent-on: #ffffff;
+  --finlab-accent-wash: #e3f0ef;
+
+  /* Status. Never the sole carrier of meaning. */
+  --finlab-positive: #1c6b3f;
+  --finlab-positive-wash: #e4f1e8;
+  --finlab-caution: #8a5a06;
+  --finlab-caution-wash: #fbf0dc;
+  --finlab-critical: #a32b21;
+  --finlab-critical-wash: #fbe8e6;
+
+  /* Focus ring — high contrast against every surface above. */
+  --finlab-focus: #1a56db;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --finlab-bg: #0e1116;
+    --finlab-surface: #161b22;
+    --finlab-surface-sunken: #0a0d12;
+    --finlab-border: #2c333d;
+    --finlab-border-strong: #626d7a;
+
+    --finlab-ink: #eef1f5;
+    --finlab-ink-muted: #a9b2bd;
+    --finlab-ink-subtle: #8b95a1;
+
+    --finlab-accent: #4bbdb4;
+    --finlab-accent-hover: #6fd0c8;
+    --finlab-accent-on: #06201f;
+    --finlab-accent-wash: #12312f;
+
+    --finlab-positive: #6fce96;
+    --finlab-positive-wash: #122c1e;
+    --finlab-caution: #e0ad5a;
+    --finlab-caution-wash: #322408;
+    --finlab-critical: #f2867c;
+    --finlab-critical-wash: #351613;
+
+    --finlab-focus: #7aa5ff;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--finlab-bg);
+  --color-surface: var(--finlab-surface);
+  --color-surface-sunken: var(--finlab-surface-sunken);
+  --color-border-subtle: var(--finlab-border);
+  --color-border-strong: var(--finlab-border-strong);
+
+  --color-ink: var(--finlab-ink);
+  --color-ink-muted: var(--finlab-ink-muted);
+  --color-ink-subtle: var(--finlab-ink-subtle);
+
+  --color-accent: var(--finlab-accent);
+  --color-accent-hover: var(--finlab-accent-hover);
+  --color-accent-on: var(--finlab-accent-on);
+  --color-accent-wash: var(--finlab-accent-wash);
+
+  --color-positive: var(--finlab-positive);
+  --color-positive-wash: var(--finlab-positive-wash);
+  --color-caution: var(--finlab-caution);
+  --color-caution-wash: var(--finlab-caution-wash);
+  --color-critical: var(--finlab-critical);
+  --color-critical-wash: var(--finlab-critical-wash);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  body {
+    background: var(--finlab-bg);
+    color: var(--finlab-ink);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Figures are tabular and monospaced everywhere, so columns of money line up. */
+  .finlab-figure {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A single, always-visible focus treatment. Never remove this. */
+  :focus-visible {
+    outline: 3px solid var(--finlab-focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+/* Honour the platform reduced-motion preference everywhere, unconditionally. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

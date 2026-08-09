@@ -1,0 +1,282 @@
+// FinLab — Prisma schema
+//
+// Conventions used throughout this schema:
+//   * All money is stored as INTEGER CENTS (`Int`). Never floats, never Decimal-as-float.
+//   * All externally-facing identifiers are UUIDs (`@db.Uuid`).
+//   * Secrets are NEVER persisted: no api_key, no jwt_secret, no Authorization header,
+//     no raw launch JWT. Only the derived claims (sub / email / app_id) are stored.
+//
+// See docs/ARCHITECTURE.md for the reasoning behind the model boundaries.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+/// Delivery lifecycle for an event we attempted to POST to the Ludwitt platform.
+enum EventDeliveryStatus {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
+/// The ONLY event names the Ludwitt Learning Events API accepts.
+/// Do not add values here — FinLab-internal analytics live in `InternalActivity`.
+enum LudwittEventType {
+  lesson_started
+  lesson_completed
+  quiz_submitted
+  session_heartbeat
+}
+
+// ---------------------------------------------------------------------------
+// Identity
+// ---------------------------------------------------------------------------
+
+/// An internal FinLab learner. Deliberately holds no personal data itself —
+/// personal data is isolated in `LudwittIdentity` so it can be minimised or purged.
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ludwittIdentity  LudwittIdentity?
+  learningSessions LearningSession[]
+  attempts         Attempt[]
+  reflections      Reflection[]
+  labProgress      LabProgress[]
+  internalActivity InternalActivity[]
+
+  @@map("users")
+}
+
+/// The learner's external identity on the Ludwitt/Hult platform.
+///
+/// `ludwittUserId` (the JWT `sub`) is the stable external key — NOT email.
+/// Email is stored only to display the signed-in learner back to themselves and is
+/// never exposed publicly and never used for marketing.
+model LudwittIdentity {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @unique @db.Uuid
+  ludwittUserId String   @unique @db.Uuid
+  email         String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ludwitt_identities")
+}
+
+// ---------------------------------------------------------------------------
+// Sessions
+// ---------------------------------------------------------------------------
+
+/// A single learning session, created (or resumed) by a validated Ludwitt launch.
+///
+/// This row doubles as the FinLab application session: the browser holds an opaque
+/// random token in an httpOnly cookie, and only the SHA-256 hash of that token is
+/// stored here. A database read therefore cannot mint a usable session cookie.
+model LearningSession {
+  id            String @id @default(uuid()) @db.Uuid
+  userId        String @db.Uuid
+  ludwittUserId String @db.Uuid
+  ludwittAppId  String @db.Uuid
+
+  /// SHA-256 (hex) of the opaque session cookie value. Never the token itself.
+  sessionTokenHash String @unique
+
+  launchedAt   DateTime  @default(now())
+  lastActiveAt DateTime  @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  completedAt  DateTime?
+
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempts         Attempt[]
+  eventRecords     LudwittEventRecord[]
+  internalActivity InternalActivity[]
+
+  @@index([userId, lastActiveAt])
+  @@index([ludwittUserId, ludwittAppId])
+  @@map("learning_sessions")
+}
+
+// ---------------------------------------------------------------------------
+// Learning content
+//
+// Content is AUTHORED in typed TypeScript under `src/content/labs/` and upserted
+// into these tables by an idempotent seed (`prisma/seed.ts`). The tables exist so
+// that attempts and progress have real referential integrity; the TypeScript
+// modules remain the source of truth.
+// ---------------------------------------------------------------------------
+
+model Lab {
+  id          String  @id @default(uuid()) @db.Uuid
+  slug        String  @unique
+  title       String
+  description String
+  order       Int
+  published   Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  scenarios   Scenario[]
+  reflections Reflection[]
+  progress    LabProgress[]
+
+  @@index([order])
+  @@map("labs")
+}
+
+model Scenario {
+  id     String @id @default(uuid()) @db.Uuid
+  labId  String @db.Uuid
+  slug   String
+  prompt String
+
+  /// Deterministic scenario inputs (income, balances, APRs, options, …) as authored.
+  scenarioData Json
+
+  order Int
+
+  /// A lab cannot be completed until every `required` scenario has a persisted attempt.
+  /// This is what guarantees at least one non-heartbeat Ludwitt event per session.
+  required Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lab               Lab           @relation(fields: [labId], references: [id], onDelete: Cascade)
+  attempts          Attempt[]
+  currentForProgress LabProgress[] @relation("CurrentScenario")
+
+  @@unique([labId, slug])
+  @@index([labId, order])
+  @@map("scenarios")
+}
+
+// ---------------------------------------------------------------------------
+// Learner activity
+// ---------------------------------------------------------------------------
+
+/// One submitted decision on one scenario. `resultData` is produced by a pure,
+/// deterministic evaluator (see `src/lib/finance/`) — never by a language model.
+model Attempt {
+  id                String @id @default(uuid()) @db.Uuid
+  userId            String @db.Uuid
+  learningSessionId String @db.Uuid
+  scenarioId        String @db.Uuid
+  attemptNumber     Int
+
+  responseData Json
+  resultData   Json
+
+  submittedAt DateTime @default(now())
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learningSession LearningSession @relation(fields: [learningSessionId], references: [id], onDelete: Cascade)
+  scenario        Scenario        @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, scenarioId, attemptNumber])
+  @@index([userId, scenarioId])
+  @@index([learningSessionId])
+  @@map("attempts")
+}
+
+/// A learner's short written reflection at the end of a lab. Private to the learner.
+model Reflection {
+  id       String @id @default(uuid()) @db.Uuid
+  userId   String @db.Uuid
+  labId    String @db.Uuid
+  response String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lab  Lab  @relation(fields: [labId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, labId])
+  @@map("reflections")
+}
+
+/// The learner's own progress through a lab. There is deliberately no cross-learner
+/// comparison, ranking, or score anywhere in this schema.
+model LabProgress {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @db.Uuid
+  labId             String    @db.Uuid
+  startedAt         DateTime  @default(now())
+  completedAt       DateTime?
+  currentScenarioId String?   @db.Uuid
+
+  updatedAt DateTime @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lab             Lab       @relation(fields: [labId], references: [id], onDelete: Cascade)
+  currentScenario Scenario? @relation("CurrentScenario", fields: [currentScenarioId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, labId])
+  @@index([userId])
+  @@map("lab_progress")
+}
+
+// ---------------------------------------------------------------------------
+// Integration evidence
+// ---------------------------------------------------------------------------
+
+/// Evidence that a Ludwitt learning event was attempted and what the platform said.
+///
+/// `metadata` holds ONLY the event metadata we sent (lab_id, scenario_id, attempt).
+/// It must never contain credentials, headers, or tokens.
+model LudwittEventRecord {
+  id                String @id @default(uuid()) @db.Uuid
+  learningSessionId String @db.Uuid
+
+  eventType LudwittEventType
+  metadata  Json             @default("{}")
+
+  deliveryStatus EventDeliveryStatus @default(PENDING)
+  attemptCount   Int                 @default(0)
+  lastHttpStatus Int?
+
+  createdAt   DateTime  @default(now())
+  deliveredAt DateTime?
+
+  learningSession LearningSession @relation(fields: [learningSessionId], references: [id], onDelete: Cascade)
+
+  @@index([learningSessionId, createdAt])
+  @@index([deliveryStatus, createdAt])
+  @@map("ludwitt_event_records")
+}
+
+/// Richer FinLab-internal analytics (lab_opened, option_selected, feedback_viewed, …).
+/// These are NEVER sent to Ludwitt — the platform accepts only the four event names
+/// in `LudwittEventType`.
+model InternalActivity {
+  id                String  @id @default(uuid()) @db.Uuid
+  userId            String  @db.Uuid
+  learningSessionId String? @db.Uuid
+
+  activityType String
+  metadata     Json   @default("{}")
+
+  createdAt DateTime @default(now())
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learningSession LearningSession? @relation(fields: [learningSessionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([activityType, createdAt])
+  @@map("internal_activity")
+}

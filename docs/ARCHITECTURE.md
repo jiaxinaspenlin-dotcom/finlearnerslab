@@ -1,0 +1,193 @@
+# FinLab — Architecture
+
+Status: **Stage 2A (Foundation) complete.** Sections marked _Stage 2B/2C/3_ describe
+the agreed design for work not yet written.
+
+---
+
+## 1. Shape of the system
+
+```
+Ludwitt/Hult launcher
+   │  GET /launch?token={JWT}          (cross-site top-level navigation)
+   ▼
+FinLab server
+   │  verify HS256 · check claims · match app_id      [Stage 2B]
+   │  resolve User by JWT `sub` · create or resume LearningSession
+   │  Set-Cookie: finlab_session  (opaque, httpOnly, SameSite=Lax)
+   ▼
+Redirect into the application
+
+Browser                                  ← never holds api_key, jwt_secret, or the raw JWT
+   │  POST /api/…                        (Origin-checked, Zod-validated)
+   ▼
+Route handler
+   │  resolve identity + session FROM THE COOKIE (never from the request body)
+   │  persist the domain change (Attempt, LabProgress, Reflection)
+   ▼
+Ludwitt client (server-only)
+   │  POST /apps/{app_id}/events  ·  Bearer api_key  ·  5s timeout
+   ▼
+LudwittEventRecord  (PENDING → DELIVERED | FAILED)
+```
+
+The single most important structural rule: **the browser is not a participant in the
+Ludwitt integration.** It cannot name an event, supply a user ID, supply a session ID,
+or reach the platform. Every one of those is resolved server-side from the session
+cookie.
+
+## 2. Directory layout
+
+```
+src/
+  app/                 Routes. Marketing, /launch, /labs/[slug], /progress, /api/*
+  lib/
+    env-schema.ts      Pure, testable environment rules
+    env.ts             server-only; validates the real process.env at load
+    db.ts              server-only; Prisma client singleton
+    disclaimer.ts      Required product copy, single source of truth
+    ludwitt/           [2B] jwt · client · events · metrics  (all server-only)
+    session/           [2B] cookie issue/verify, session resolution
+    finance/           [2C] pure deterministic calculators
+  content/labs/        [2C] Lab and scenario content, authored in typed TypeScript
+  components/          [3]  UI
+  generated/prisma/    Prisma client output. Generated, gitignored, never edited.
+prisma/                schema · migrations · idempotent seed
+tests/                 Vitest unit and integration suites
+e2e/                   Playwright end-to-end and accessibility specs
+docs/                  This directory
+```
+
+## 3. Data model
+
+Ten tables, grouped by concern. Full definitions and inline rationale live in
+[`prisma/schema.prisma`](../prisma/schema.prisma).
+
+**Identity**
+- `User` — internal learner. Deliberately holds no personal data.
+- `LudwittIdentity` — external identity, keyed on `ludwittUserId` (the JWT `sub`).
+  Personal data is isolated here so it can be minimised or purged independently.
+
+**Session**
+- `LearningSession` — one learning sitting. Also serves as the FinLab application
+  session.
+
+**Content**
+- `Lab`, `Scenario` — seeded from typed TypeScript modules.
+
+**Learner activity**
+- `Attempt`, `Reflection`, `LabProgress`.
+
+**Integration evidence**
+- `LudwittEventRecord` — every delivery attempt and its outcome.
+- `InternalActivity` — FinLab's richer internal analytics, never sent to Ludwitt.
+
+### Three decisions worth stating
+
+**Money is stored as integer cents.** Never floats, never a Decimal type used loosely.
+Rounding happens once, at a boundary, in a tested function.
+
+**Content is authored in TypeScript and seeded into Postgres.** The TypeScript modules
+are the source of truth: type-safe scenario data, reviewable in a pull request, no
+drift between environments. The tables exist so `Attempt` and `LabProgress` get real
+foreign keys. The seed is idempotent and upserts by slug.
+
+**The application session and the learning session are one row.** A separate session
+table would duplicate the same lifecycle for no benefit — `LearningSession` already
+carries the identity and timestamps a session needs.
+
+## 4. Session architecture
+
+The cookie holds 32 random bytes, base64url-encoded. **Only the SHA-256 hash is stored**
+in `LearningSession.sessionTokenHash`, so read access to the database cannot mint a
+usable session.
+
+| Attribute | Value | Reason |
+| --- | --- | --- |
+| `httpOnly` | always | JavaScript must never read the session token |
+| `secure` | production | Plaintext transport would expose the token |
+| `sameSite` | `Lax` | The launch is a cross-site top-level navigation. `Strict` risks the cookie being withheld on that redirect chain; `Lax` still blocks cross-site POSTs |
+| `path` | `/` | — |
+| Lifetime | ~8 hours, plus `expiresAt` enforced server-side | The cookie is a hint; the database row is the authority |
+
+**Create or resume.** On a valid launch, FinLab resumes an existing session for the
+same `(user, app_id)` when it is not expired, not revoked, and `lastActiveAt` is within
+**30 minutes**. Otherwise it creates a new session UUID. This stops a page refresh from
+fragmenting one learning sitting across many sessions, while still starting a genuinely
+new session for a genuinely new sitting.
+
+## 5. Environment and fail-closed configuration
+
+`src/lib/env-schema.ts` holds the rules as a pure function; `src/lib/env.ts` applies
+them to the real `process.env` at module load and is marked `server-only`.
+
+Non-negotiables encoded there:
+
+1. **`LUDWITT_ENV` alone selects the platform.** `NODE_ENV` is never consulted for that
+   decision. A sandbox configuration cannot resolve to the production API — there is a
+   test asserting exactly that.
+2. **Any unrecognised value throws.** No defaults for environment selection, no
+   "helpful" coercion of `"1"` or `"yes"` into a boolean.
+3. **`ENABLE_DEV_LAUNCH=true` with `NODE_ENV=production` refuses to start.** The
+   synthetic launcher cannot exist in production.
+4. **Error messages name variables, never values.** Several of these variables are
+   secrets, and a startup failure must not print one into a build log.
+
+Surrounding whitespace is trimmed — that is an editing artefact of `.env` files. Casing
+and spelling are not forgiven.
+
+## 6. Ludwitt integration _(Stage 2B)_
+
+See [LUDWITT-INTEGRATION.md](LUDWITT-INTEGRATION.md) for the full contract. Structural
+points that belong here:
+
+- One server-only module owns all platform traffic. `import "server-only"` makes a
+  client-component import a **build error** rather than a runtime hope.
+- The domain write commits **before** delivery is attempted, so a platform outage can
+  never lose a learner's work or block their progress.
+- Delivery is attempted within the request so a real HTTP status is captured, with a
+  5-second timeout and at most 2 retries on network errors and 5xx only. A 4xx is a
+  contract error and is never retried.
+- Every attempt writes a `LudwittEventRecord`. That table is the integration evidence.
+
+## 7. Financial calculation strategy _(Stage 2C)_
+
+Pure functions in `src/lib/finance/`, with no I/O and no dependency on the request.
+
+**No language model is ever used for a number.** Interest, balances, payoff estimates,
+percentages, compounding, and totals are computed in tested code. A model that is
+plausibly wrong about money is worse than useless in a financial-literacy product.
+
+Assumptions are documented in code and rendered to the learner beside every result —
+for example, that the monthly rate is the nominal `APR ÷ 12` rather than an effective
+annual rate. The payoff simulator detects the case where the payment never exceeds
+accruing interest and says so, rather than looping.
+
+## 8. Testing strategy
+
+| Layer | Tool | Covers |
+| --- | --- | --- |
+| Unit | Vitest | Environment rules, JWT verification matrix, event payload and URL construction, metrics parsing, all financial maths |
+| Integration | Vitest + Postgres + mocked `fetch` | Launch → session creation, identity resolved by `sub`, event field correctness, cross-session submission refused, 202 → `DELIVERED` / non-202 → `FAILED`, network failure does not break the learner flow |
+| End-to-end | Playwright | The full synthetic-launch journey, with the platform intercepted |
+| Accessibility | `@axe-core/playwright` | Every page, plus keyboard navigation, focus visibility, mobile viewport, reduced motion, form labelling |
+
+`server-only` throws under Vitest's Node resolution, so the Vitest config aliases it to
+a stub (`tests/stubs/server-only.ts`). The real package still guards the actual Next.js
+client bundle at build time — the alias affects tests only.
+
+## 9. CI
+
+`.github/workflows/ci.yml` — a `verify` job (typecheck, lint, unit and integration
+tests, production build) against a `postgres:16` service container, then an `e2e` job
+(Playwright plus axe). Node 22.
+
+All credentials in CI are synthetic and visibly so. Pull-request CI never requires real
+Ludwitt credentials and never contacts the platform.
+
+## 10. Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md). Vercel plus Neon Postgres, with a pooled runtime
+connection (`DATABASE_URL`) and a direct connection for migrations
+(`DIRECT_DATABASE_URL`) so that serverless invocations cannot exhaust Postgres
+connections.
