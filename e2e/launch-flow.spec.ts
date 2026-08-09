@@ -64,9 +64,11 @@ test("visiting /labs without a session shows the safe launch message", async ({
   await page.goto("/labs");
 
   await expect(page).toHaveURL(/\/launch\/error$/);
+  // Stage 5: the page now offers the real way in — OAuth sign-in.
   await expect(
-    page.getByRole("heading", { name: "Launch FinLearnersLab from Ludwitt/Hult." }),
+    page.getByRole("heading", { name: "Sign in to continue" }),
   ).toBeVisible();
+  await expect(page.getByTestId("sign-in-with-ludwitt")).toBeVisible();
 });
 
 test("an invalid launch token reveals nothing about why it failed", async ({

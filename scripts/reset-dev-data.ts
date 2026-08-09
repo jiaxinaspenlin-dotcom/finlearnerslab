@@ -95,6 +95,7 @@ async function main(): Promise<void> {
       "reflections",
       "lab_progress",
       "learning_sessions",
+      "ludwitt_oauth_tokens",
       "ludwitt_identities",
       "users"
     RESTART IDENTITY CASCADE

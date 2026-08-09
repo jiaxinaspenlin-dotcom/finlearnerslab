@@ -188,7 +188,7 @@ test("the launch error page reveals nothing and stays noindex", async ({
   await page.goto("/launch/error");
 
   await expect(
-    page.getByRole("heading", { name: "Launch FinLearnersLab from Ludwitt/Hult." }),
+    page.getByRole("heading", { name: "Sign in to continue" }),
   ).toBeVisible();
 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(

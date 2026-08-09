@@ -35,6 +35,7 @@ export async function resetDatabase(): Promise<void> {
       "scenarios",
       "labs",
       "learning_sessions",
+      "ludwitt_oauth_tokens",
       "ludwitt_identities",
       "users"
     RESTART IDENTITY CASCADE

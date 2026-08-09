@@ -1,6 +1,13 @@
 import Link from "next/link";
 
-import { Card, Disclaimer, Eyebrow, Pill } from "@/components/ui/primitives";
+import {
+  Card,
+  Disclaimer,
+  Eyebrow,
+  NoticePanel,
+  Pill,
+  SignInWithLudwitt,
+} from "@/components/ui/primitives";
 import { PUBLISHED_LABS } from "@/content/labs";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { getLearnerProgress, type LabStatus } from "@/lib/learning/progress";
@@ -92,16 +99,15 @@ export default async function HomePage() {
             </div>
           </div>
         ) : (
-          <Card className="max-w-2xl p-5">
-            <p className="font-medium text-ink" data-testid="launch-notice">
-              Learning opens from Ludwitt/Hult
+          <NoticePanel eyebrow="Learning access" testId="launch-notice">
+            <p>
+              Sign in with your Ludwitt account to start. Your progress is saved
+              against it, so you can leave a lab and pick it up later.
             </p>
-            <p className="mt-2 text-ink-muted">
-              FinLearnersLab is a Ludwitt/Hult learning app. Start it from your course so
-              your progress is recorded against your account. You are welcome to
-              read about it here first.
+            <p className="mt-4">
+              <SignInWithLudwitt label="Sign in with Ludwitt to start learning" />
             </p>
-          </Card>
+          </NoticePanel>
         )}
 
         <Disclaimer text={EDUCATIONAL_DISCLAIMER} />

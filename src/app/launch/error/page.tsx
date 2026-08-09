@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Disclaimer, Eyebrow } from "@/components/ui/primitives";
+import {
+  Disclaimer,
+  Eyebrow,
+  SignInWithLudwitt,
+} from "@/components/ui/primitives";
 import { EDUCATIONAL_DISCLAIMER } from "@/lib/disclaimer";
 import { env } from "@/lib/env";
 
@@ -31,18 +35,21 @@ export default function LaunchErrorPage() {
         <Eyebrow>FinLearnersLab</Eyebrow>
 
         <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          Launch FinLearnersLab from Ludwitt/Hult.
+          Sign in to continue
         </h1>
 
         <p className="mt-4 text-ink-muted">
-          FinLearnersLab opens from your Ludwitt/Hult course, so your learning session is
-          recorded against your account. Open it from there and you will land
-          straight in your labs.
+          FinLearnersLab saves your progress against your Ludwitt account, so the
+          labs open once you are signed in.
         </p>
 
         <p className="mt-3 text-ink-muted">
-          If you arrived from a link you saved earlier, it will no longer work —
-          launches are deliberately short-lived.
+          If you arrived from a link you saved earlier, or you have been away for
+          a while, signing in again picks up exactly where you left off.
+        </p>
+
+        <p className="mt-6">
+          <SignInWithLudwitt />
         </p>
 
         {launcherUrl ? (

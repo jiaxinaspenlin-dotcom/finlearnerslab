@@ -259,10 +259,28 @@ Full annotated reference: [`.env.example`](.env.example).
 
 _Full contract: [docs/LUDWITT-INTEGRATION.md](docs/LUDWITT-INTEGRATION.md)._
 
-### Launch
+### Sign-in (OAuth 2.0 + PKCE)
 
 ```
-Ludwitt launcher → GET /launch?token={JWT} → verify → session → /labs
+Sign in with Ludwitt → /auth/signin → Ludwitt consent
+  → /auth/callback?code&state → token exchange → userinfo → session → /labs
+```
+
+`/auth/signin` mints a CSRF `state` and a PKCE verifier, seals them into a signed,
+httpOnly, ten-minute cookie, and redirects to Ludwitt. `/auth/callback` verifies
+the state in constant time, exchanges the code **server-to-server** so
+`client_secret` never reaches the browser, and reads identity from
+`/api/oauth/userinfo`. The learner is keyed on the platform's `sub`.
+
+Scopes requested: **`profile` only.** `credits:read` and `credits:spend` are
+available, but FinLearnersLab computes every figure with pure tested functions and
+makes no AI calls — asking a learner to grant spending permission the app cannot
+use would be asking for power it has no use for.
+
+### Legacy launch
+
+```
+GET /launch?token={JWT} → verify → session → /labs
 ```
 
 The token is HS256 and must carry `sub`, `email`, `app_id`, `iat`, and `exp`.

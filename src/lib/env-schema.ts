@@ -41,6 +41,12 @@ export interface ServerEnv {
     readonly apiBase: string;
     /** Optional https link back to the platform launcher. */
     readonly launcherUrl: string | undefined;
+
+    /** OAuth client credentials. Server-only, never sent to the browser. */
+    readonly clientId: string;
+    readonly clientSecret: string;
+    readonly oauthBase: string;
+    readonly redirectUri: string;
   };
 
   readonly appUrl: string;
@@ -145,6 +151,18 @@ const rawSchema = z.object({
 
   LUDWITT_LAUNCHER_URL: urlWithProtocol(["https:"]).optional(),
 
+  // --- OAuth -----------------------------------------------------------
+  // The platform calls these client_id / client_secret. Both fall back to the
+  // older names so an already-configured deployment keeps working without a
+  // second round of environment edits; see `parseServerEnv` below.
+  LUDWITT_CLIENT_ID: platformIdentifierSchema,
+  LUDWITT_CLIENT_SECRET: z.string().min(MIN_JWT_SECRET_LENGTH, {
+    error: `must be at least ${MIN_JWT_SECRET_LENGTH} characters`,
+  }),
+  LUDWITT_OAUTH_BASE: urlWithProtocol(["https:", "http:"]).default(
+    "https://pitchrise.ludwitt.com",
+  ),
+
   NEXT_PUBLIC_APP_URL: urlWithProtocol(["http:", "https:"]),
 
   ENABLE_DEV_LAUNCH: strictBoolean.default(false),
@@ -168,6 +186,16 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
     LUDWITT_SANDBOX_API_BASE: optional(source["LUDWITT_SANDBOX_API_BASE"]),
     LUDWITT_PRODUCTION_API_BASE: optional(source["LUDWITT_PRODUCTION_API_BASE"]),
     LUDWITT_LAUNCHER_URL: optional(source["LUDWITT_LAUNCHER_URL"]),
+    // `client_id` is the same value the events contract called `app_id`, and the
+    // client secret is what a deployment configured earlier put in
+    // LUDWITT_JWT_SECRET. Falling back means an existing deployment does not
+    // need re-configuring to gain OAuth.
+    LUDWITT_CLIENT_ID:
+      optional(source["LUDWITT_CLIENT_ID"]) ?? optional(source["LUDWITT_APP_ID"]),
+    LUDWITT_CLIENT_SECRET:
+      optional(source["LUDWITT_CLIENT_SECRET"]) ??
+      optional(source["LUDWITT_JWT_SECRET"]),
+    LUDWITT_OAUTH_BASE: optional(source["LUDWITT_OAUTH_BASE"]),
     NEXT_PUBLIC_APP_URL: optional(source["NEXT_PUBLIC_APP_URL"]),
     ENABLE_DEV_LAUNCH: unquote(optional(source["ENABLE_DEV_LAUNCH"])),
   };
@@ -220,6 +248,16 @@ export function parseServerEnv(source: EnvSource): ServerEnv {
       jwtSecret: value.LUDWITT_JWT_SECRET,
       apiBase: stripTrailingSlash(apiBase),
       launcherUrl: value.LUDWITT_LAUNCHER_URL,
+      clientId: value.LUDWITT_CLIENT_ID,
+      clientSecret: value.LUDWITT_CLIENT_SECRET,
+      oauthBase: stripTrailingSlash(value.LUDWITT_OAUTH_BASE),
+      /**
+       * Must EXACTLY match a redirect URI registered with Ludwitt, so it is built
+       * from the configured public URL rather than from the incoming request —
+       * a request-derived host would silently differ on a preview deployment and
+       * the platform hard-fails a mismatch rather than redirecting.
+       */
+      redirectUri: `${stripTrailingSlash(value.NEXT_PUBLIC_APP_URL)}/auth/callback`,
     }),
     appUrl: stripTrailingSlash(value.NEXT_PUBLIC_APP_URL),
     enableDevLaunch: value.ENABLE_DEV_LAUNCH,

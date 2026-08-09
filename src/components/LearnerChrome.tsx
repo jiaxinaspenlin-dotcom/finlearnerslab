@@ -65,6 +65,20 @@ export function LearnerChrome({
           </nav>
 
           <SandboxIndicator />
+
+          {/*
+            A POST, not a link: signing out revokes a token and a session, and a
+            GET that changes state can be triggered by a prefetch or an image tag.
+          */}
+          <form action="/auth/signout" method="post">
+            <button
+              type="submit"
+              className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-ink-muted hover:bg-surface-sunken hover:text-ink"
+              data-testid="sign-out"
+            >
+              Sign out
+            </button>
+          </form>
         </div>
       </header>
 

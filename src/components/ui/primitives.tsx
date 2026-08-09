@@ -97,6 +97,38 @@ export function Figure({
 }
 
 /**
+ * A bordered notice panel: an uppercase eyebrow above a short body.
+ *
+ * Extracted so every notice on a page is identical BY CONSTRUCTION rather than
+ * by two sets of classes that happen to match today. The disclaimer uses it too.
+ */
+export function NoticePanel({
+  eyebrow,
+  label,
+  children,
+  testId,
+}: {
+  eyebrow: string;
+  /** Accessible name for the region. Defaults to the eyebrow. */
+  label?: string;
+  children: ReactNode;
+  testId?: string;
+}) {
+  return (
+    <aside
+      aria-label={label ?? eyebrow}
+      className="rounded-xl border border-border-strong bg-surface-sunken p-5"
+      data-testid={testId}
+    >
+      <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
+        {eyebrow}
+      </p>
+      <div className="mt-2 text-ink-muted">{children}</div>
+    </aside>
+  );
+}
+
+/**
  * The educational disclaimer, rendered prominently rather than buried.
  *
  * `variant="page"` is the in-content treatment; `variant="footer"` is the quieter
@@ -118,16 +150,36 @@ export function Disclaimer({
   }
 
   return (
-    <aside
-      aria-label="Educational disclaimer"
-      className="rounded-xl border border-border-strong bg-surface-sunken p-5"
-      data-testid="disclaimer"
+    <NoticePanel
+      eyebrow="Educational simulation"
+      label="Educational disclaimer"
+      testId="disclaimer"
     >
-      <p className="tabular-figure text-xs uppercase tracking-[0.18em] text-ink-subtle">
-        Educational simulation
-      </p>
-      <p className="mt-2 text-ink-muted">{text}</p>
-    </aside>
+      {text}
+    </NoticePanel>
+  );
+}
+
+/**
+ * The primary way into the learning area.
+ *
+ * A plain link, not a button with a click handler: sign-in is a navigation, so
+ * it works without JavaScript, can be opened in a new tab, and needs no client
+ * component. `/auth/signin` mints the CSRF state and redirects onward.
+ */
+export function SignInWithLudwitt({
+  label = "Sign in with Ludwitt",
+}: {
+  label?: string;
+}) {
+  return (
+    <a
+      href="/auth/signin"
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-on hover:bg-accent-hover"
+      data-testid="sign-in-with-ludwitt"
+    >
+      {label}
+    </a>
   );
 }
 
