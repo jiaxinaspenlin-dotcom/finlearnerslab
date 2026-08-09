@@ -114,12 +114,33 @@ describe("payload schema", () => {
     },
   );
 
-  it("rejects non-UUID identifiers", () => {
+  it("accepts the platform's identifier format for user_id", () => {
+    // `user_id` is the platform's learner id (the JWT `sub`), which is not a UUID.
     expect(
       ludwittEventPayloadSchema.safeParse({
         event: "quiz_submitted",
-        user_id: "not-a-uuid",
+        user_id: "le_341a97f778fba1030b0466",
         session_id: SESSION_ID,
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects a malformed user_id", () => {
+    expect(
+      ludwittEventPayloadSchema.safeParse({
+        event: "quiz_submitted",
+        user_id: "not a valid id",
+        session_id: SESSION_ID,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("still requires session_id to be a UUID, because FinLearnersLab issues it", () => {
+    expect(
+      ludwittEventPayloadSchema.safeParse({
+        event: "quiz_submitted",
+        user_id: USER_ID,
+        session_id: "le_not_a_uuid_at_all",
       }).success,
     ).toBe(false);
   });

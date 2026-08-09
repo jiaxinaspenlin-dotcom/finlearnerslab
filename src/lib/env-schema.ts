@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { platformIdentifierSchema } from "./ludwitt/identifiers";
+
 /**
  * Pure environment parsing and validation.
  *
@@ -109,7 +111,7 @@ const rawSchema = z.object({
     error: 'must be exactly "sandbox" or "production"',
   }),
 
-  LUDWITT_APP_ID: z.uuid({ error: "must be a UUID issued by Ludwitt/Hult" }),
+  LUDWITT_APP_ID: platformIdentifierSchema,
   LUDWITT_API_KEY: z.string().min(1, { error: "must not be empty" }),
   LUDWITT_JWT_SECRET: z.string().min(MIN_JWT_SECRET_LENGTH, {
     error: `must be at least ${MIN_JWT_SECRET_LENGTH} characters`,

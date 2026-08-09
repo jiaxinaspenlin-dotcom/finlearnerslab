@@ -61,12 +61,14 @@ model User {
 /// The learner's external identity on the Ludwitt/Hult platform.
 ///
 /// `ludwittUserId` (the JWT `sub`) is the stable external key — NOT email.
+/// It is stored as text, not `uuid`: the platform issues prefixed opaque ids
+/// such as `le_341a97f778fba1030b0466`, which a uuid column would refuse.
 /// Email is stored only to display the signed-in learner back to themselves and is
 /// never exposed publicly and never used for marketing.
 model LudwittIdentity {
   id            String   @id @default(uuid()) @db.Uuid
   userId        String   @unique @db.Uuid
-  ludwittUserId String   @unique @db.Uuid
+  ludwittUserId String   @unique
   email         String
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -88,8 +90,8 @@ model LudwittIdentity {
 model LearningSession {
   id            String @id @default(uuid()) @db.Uuid
   userId        String @db.Uuid
-  ludwittUserId String @db.Uuid
-  ludwittAppId  String @db.Uuid
+  ludwittUserId String
+  ludwittAppId  String
 
   /// SHA-256 (hex) of the opaque session cookie value. Never the token itself.
   sessionTokenHash String @unique

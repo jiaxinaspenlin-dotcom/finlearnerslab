@@ -191,25 +191,53 @@ describe("verifyLaunchToken — required claims", () => {
 });
 
 describe("verifyLaunchToken — identifier shape", () => {
+  /**
+   * The platform issues prefixed opaque identifiers, not UUIDs, so these are
+   * charset-and-length checks. A UUID still passes — the accepted alphabet is a
+   * superset of it — but so does `le_341a97f778fba1030b0466`.
+   */
   it.each([
-    "not-a-uuid",
-    "12345",
-    "11111111-1111-1111-1111-11111111111",
-    "gggggggg-1111-4111-8111-111111111111",
-  ])("rejects a non-UUID sub (%s)", async (sub) => {
+    ["a platform identifier", "le_341a97f778fba1030b0466"],
+    ["a UUID", "22222222-2222-4222-8222-222222222222"],
+    ["a long opaque token", "usr_0123456789abcdefABCDEF-_0123"],
+  ])("accepts %s as sub", async (_label, sub) => {
     const result = await verifyLaunchToken(
       await sign(validClaims({ sub })),
       OPTIONS,
     );
-    expect(result).toEqual({ ok: false, reason: "INVALID_UUID" });
+    expect(result.ok).toBe(true);
   });
 
-  it("rejects a non-UUID app_id", async () => {
+  it.each([
+    ["too short", "le_1"],
+    ["a path separator", "le_341a97/../../etc"],
+    ["a query character", "le_341a97?x=1"],
+    ["whitespace", "le_341 a97f778fba1030"],
+    ["an empty-ish value", "       "],
+    ["over-long", `le_${"a".repeat(200)}`],
+  ])("rejects %s as sub", async (_label, sub) => {
     const result = await verifyLaunchToken(
-      await sign(validClaims({ app_id: "not-a-uuid" })),
+      await sign(validClaims({ sub })),
       OPTIONS,
     );
-    expect(result).toEqual({ ok: false, reason: "INVALID_UUID" });
+    expect(result.ok).toBe(false);
+  });
+
+  it("rejects a malformed app_id", async () => {
+    const result = await verifyLaunchToken(
+      await sign(validClaims({ app_id: "not a valid id" })),
+      OPTIONS,
+    );
+    expect(result).toEqual({ ok: false, reason: "INVALID_IDENTIFIER" });
+  });
+
+  it("accepts the platform's real app id format", async () => {
+    const appId = "le_341a97f778fba1030b0466";
+    const result = await verifyLaunchToken(
+      await sign(validClaims({ app_id: appId })),
+      { jwtSecret: SECRET, expectedAppId: appId },
+    );
+    expect(result.ok).toBe(true);
   });
 });
 

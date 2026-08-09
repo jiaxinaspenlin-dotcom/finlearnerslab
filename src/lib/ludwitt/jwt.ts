@@ -3,6 +3,8 @@ import "server-only";
 import { errors as joseErrors, jwtVerify } from "jose";
 import { z } from "zod";
 
+import { isPlatformIdentifier } from "./identifiers";
+
 /**
  * Server-side verification of a Ludwitt/Hult launch token.
  *
@@ -31,7 +33,7 @@ export type LaunchFailureReason =
   | "BAD_SIGNATURE"
   | "EXPIRED"
   | "MISSING_CLAIM"
-  | "INVALID_UUID"
+  | "INVALID_IDENTIFIER"
   | "APP_ID_MISMATCH";
 
 /** The claims FinLearnersLab relies on, after full verification. */
@@ -70,8 +72,6 @@ const claimPresenceSchema = z.object({
   exp: z.number().int(),
 });
 
-const uuidSchema = z.uuid();
-
 /**
  * Verifies a launch token end to end.
  *
@@ -108,12 +108,15 @@ export async function verifyLaunchToken(
 
   const claims = presence.data;
 
-  // 10–11. `sub` and `app_id` must be well-formed UUIDs.
-  if (!uuidSchema.safeParse(claims.sub).success) {
-    return { ok: false, reason: "INVALID_UUID" };
+  // 10–11. `sub` and `app_id` must be well-formed platform identifiers. The
+  // platform issues prefixed opaque ids (`le_…`), not UUIDs, so this is a
+  // charset-and-length constraint rather than a UUID check — see
+  // `./identifiers` for why it is still a constraint and not a free string.
+  if (!isPlatformIdentifier(claims.sub)) {
+    return { ok: false, reason: "INVALID_IDENTIFIER" };
   }
-  if (!uuidSchema.safeParse(claims.app_id).success) {
-    return { ok: false, reason: "INVALID_UUID" };
+  if (!isPlatformIdentifier(claims.app_id)) {
+    return { ok: false, reason: "INVALID_IDENTIFIER" };
   }
 
   // 12. The token must be for THIS app.

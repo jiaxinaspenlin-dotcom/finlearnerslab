@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { platformIdentifierSchema } from "./identifiers";
+
 /**
  * The Ludwitt/Hult platform contract.
  *
@@ -34,7 +36,9 @@ export const LUDWITT_EVENT_ACCEPTED_STATUS = 202;
  */
 export const ludwittEventPayloadSchema = z.object({
   event: z.enum(LUDWITT_EVENTS),
-  user_id: z.uuid(),
+  // The platform's identifier for the learner (the JWT `sub`).
+  user_id: platformIdentifierSchema,
+  // FinLearnersLab's own learning-session id, which really is a UUID.
   session_id: z.uuid(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });

@@ -49,7 +49,7 @@ learner sees is computed by tested deterministic functions rather than generated
 | --- | --- | --- |
 | Production domain | Vercel deployment succeeds | `NEXT_PUBLIC_APP_URL`, `launch_url`, `icon_url` |
 | Repository URL | ✅ created | `https://github.com/jiaxinaspenlin-dotcom/finlearnerslab` |
-| `app_id` | Registration returns HTTP 201 | `LUDWITT_APP_ID` in Vercel and `.env` |
+| `app_id` | ✅ issued | `LUDWITT_APP_ID` in Vercel and `.env` — a prefixed id such as `le_…`, not a UUID |
 | `api_key` | Registration returns HTTP 201 | `LUDWITT_API_KEY` in Vercel (never committed) |
 | `jwt_secret` | Registration returns HTTP 201 | `LUDWITT_JWT_SECRET` in Vercel (never committed) |
 | Production listing URL | The app appears in the Ludwitt catalogue | Week 4 submission |

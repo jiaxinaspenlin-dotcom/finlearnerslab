@@ -111,8 +111,8 @@ Expected payload:
    RS256-substitution never reach signature checking.
 4. Expiry is verified.
 5–9. `sub`, `email`, `app_id`, `iat`, and `exp` are each required.
-10. `sub` must be a valid UUID.
-11. `app_id` must be a valid UUID.
+10. `sub` must be a well-formed platform identifier.
+11. `app_id` must be a well-formed platform identifier.
 12. `app_id` must exactly equal `LUDWITT_APP_ID`.
 13. Malformed tokens are rejected.
 14. Tokens signed with the wrong secret are rejected.
@@ -123,6 +123,14 @@ Decoding without verifying is not validation and is not done anywhere.
 
 `jose` is used rather than `jsonwebtoken` specifically because it requires an explicit
 `algorithms` allowlist, which makes rules 3 and 14 structural rather than conventional.
+
+**Identifier format.** The spec described `app_id` and `sub` as UUIDs; the platform
+actually issues prefixed opaque identifiers such as `le_341a97f778fba1030b0466`.
+FinLearnersLab therefore validates them as 8–128 characters of letters, digits,
+underscore, and hyphen — a superset of the UUID alphabet, so a UUID remains valid.
+The constraint is deliberately kept rather than dropped: these identifiers are
+interpolated into `/apps/{app_id}/events`, so path and query characters must not
+survive. Its own `session_id` really is a UUID and is still validated as one.
 
 Implemented in [`src/lib/ludwitt/jwt.ts`](../src/lib/ludwitt/jwt.ts); the matrix is
 covered by [`tests/unit/launch-jwt.test.ts`](../tests/unit/launch-jwt.test.ts).

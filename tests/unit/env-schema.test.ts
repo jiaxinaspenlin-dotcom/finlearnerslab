@@ -171,11 +171,25 @@ describe("parseServerEnv — required credentials", () => {
     );
   });
 
-  it("requires LUDWITT_APP_ID to be a UUID", () => {
-    expect(() =>
-      parseServerEnv(withEnv({ LUDWITT_APP_ID: "not-a-uuid" })),
-    ).toThrow(EnvironmentError);
+  it("accepts the platform's identifier format for LUDWITT_APP_ID", () => {
+    // Ludwitt issues prefixed opaque ids, not UUIDs.
+    expect(
+      parseServerEnv(withEnv({ LUDWITT_APP_ID: "le_341a97f778fba1030b0466" }))
+        .ludwitt.appId,
+    ).toBe("le_341a97f778fba1030b0466");
+
+    // A UUID is still valid — the accepted alphabet is a superset.
+    expect(parseServerEnv(VALID).ludwitt.appId).toBe(VALID["LUDWITT_APP_ID"]);
   });
+
+  it.each(["short", "has spaces here", "has/slash", "has?query"])(
+    "rejects %j as LUDWITT_APP_ID",
+    (value) => {
+      expect(() =>
+        parseServerEnv(withEnv({ LUDWITT_APP_ID: value })),
+      ).toThrow(EnvironmentError);
+    },
+  );
 
   it("rejects a trivially short JWT secret", () => {
     expect(() => parseServerEnv(withEnv({ LUDWITT_JWT_SECRET: "short" }))).toThrow(
@@ -210,10 +224,12 @@ describe("parseServerEnv — error messages must not leak secrets", () => {
   it("does not echo a rejected API key", () => {
     // An empty key is rejected; make sure a *wrong* secret is never echoed either
     // by feeding a secret into a field that fails for a different reason.
+    // Carry the secret in a field that is guaranteed to fail validation, so the
+    // error path is exercised and can be checked for leakage.
     let message = "";
     try {
       parseServerEnv(
-        withEnv({ LUDWITT_APP_ID: SECRET, LUDWITT_API_KEY: SECRET }),
+        withEnv({ DATABASE_URL: SECRET, LUDWITT_API_KEY: SECRET }),
       );
     } catch (error) {
       message = String(error instanceof Error ? error.message : error);
@@ -221,7 +237,7 @@ describe("parseServerEnv — error messages must not leak secrets", () => {
 
     expect(message).not.toBe("");
     expect(message).not.toContain(SECRET);
-    expect(message).toContain("LUDWITT_APP_ID");
+    expect(message).toContain("DATABASE_URL");
   });
 
   it("does not echo a rejected JWT secret", () => {
